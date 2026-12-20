@@ -1710,9 +1710,21 @@ if (typeof window !== 'undefined') {
   }
   window.addEventListener('appinstalled', () => { if (installBtn) installBtn.classList.add('hidden'); });
 
-  // Service Worker для офлайн-работы
+  // Service Worker для офлайн-работы (сеть в приоритете, автообновление)
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloadedBySw = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloadedBySw) { reloadedBySw = true; location.reload(); }
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && reg.active) reg.update().catch(() => {});
+        });
+      }).catch(() => {});
+    });
   }
 
   // подгонка холста под экран (16:9 вписывается в окно)
