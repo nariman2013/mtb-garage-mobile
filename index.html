@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -31,14 +31,14 @@
   <!-- Сенсорное управление (показывается в заезде и паузе) -->
   <div id="touch" class="ui hidden">
     <div class="pad pad-left">
-      <button class="tbtn gas" data-key="w">ГАЗ</button>
+      <button class="tbtn jump" data-key="space">ПРЫЖОК</button>
       <div class="pad-left-row">
         <button class="tbtn" data-key="a" aria-label="Влево">◀</button>
         <button class="tbtn" data-key="d" aria-label="Вправо">▶</button>
       </div>
     </div>
     <div class="pad pad-right">
-      <button class="tbtn big accent" data-key="space">ПРЫЖОК</button>
+      <button class="tbtn big" data-key="w">ГАЗ</button>
     </div>
     <div class="pad pad-top">
       <button class="tbtn mini" id="btnTricks">ТРЮКИ ▾</button>
@@ -72,6 +72,6 @@
 
   <div id="rotate-hint">↻ Поверни телефон горизонтально, чтобы играть</div>
 </div>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
