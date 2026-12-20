@@ -5,7 +5,7 @@
    ========================================================================== */
 
 const W = 1200, H = 700, RIDE_H = 42, GRAV = 0.56, COMBO_TIME = 300, SPIN_FRAMES = 26;
-const HOSPITAL_SECONDS = 3.0, HOSPITAL_FRAMES = 188;
+const HOSPITAL_SECONDS = 2.0, HOSPITAL_FRAMES = 120;
 const FIXED_DT = 1000 / 60;
 
 /* ------------------------------- утилиты -------------------------------- */
@@ -171,14 +171,50 @@ function terrainBikepark(t) {
   if (u < 2950) return 360 + 160 * smoothstep((u - 2680) / 270);
   return 520 - 100 * smoothstep((u - 2950) / 250);
 }
+function terrainFlat(t) {
+  return 470;
+}
+function terrainExtreme(t) {
+  const u = mod(t, 18000);
+  if (u < 500) return 520;
+  if (u < 1600) return 520 - 400 * smoothstep((u - 500) / 1100);
+  if (u < 1900) return 120 - 260 * Math.pow((u - 1600) / 300, 1.35);
+  if (u < 2100) return -140 + 520 * Math.pow((u - 1900) / 200, 0.85);
+  if (u < 3000) return 380 + 240 * smoothstep((u - 2100) / 900);
+  if (u < 4200) return 620;
+  if (u < 5300) return 620 - 600 * smoothstep((u - 4200) / 1100);
+  if (u < 5560) return 20 - 180 * Math.pow((u - 5300) / 260, 1.35);
+  if (u < 5760) return -160 + 490 * Math.pow((u - 5560) / 200, 0.85);
+  if (u < 6800) return 330 + 310 * smoothstep((u - 5760) / 1040);
+  if (u < 8000) return 640;
+  if (u < 9100) return 640 - 600 * smoothstep((u - 8000) / 1100);
+  if (u < 9400) return 40 - 170 * Math.pow((u - 9100) / 300, 1.35);
+  if (u < 9600) return -130 + 530 * Math.pow((u - 9400) / 200, 0.85);
+  if (u < 10400) return 400 + 240 * smoothstep((u - 9600) / 800);
+  if (u < 11600) return 640;
+  if (u < 12700) return 640 - 580 * smoothstep((u - 11600) / 1100);
+  if (u < 13000) return 60 - 230 * Math.pow((u - 12700) / 300, 1.35);
+  if (u < 13200) return -170 + 510 * Math.pow((u - 13000) / 200, 0.85);
+  if (u < 14300) return 340 + 280 * smoothstep((u - 13200) / 1100);
+  if (u < 15500) return 620;
+  if (u < 16800) return 620 - 480 * smoothstep((u - 15500) / 1300);
+  if (u < 17100) return 140 - 230 * Math.pow((u - 16800) / 300, 1.35);
+  if (u < 17300) return -90 + 430 * Math.pow((u - 17100) / 200, 0.85);
+  return 340 + 180 * smoothstep((u - 17300) / 700);
+}
 
 /* ----------------------------- велосипеды --------------------------------- */
 const BIKES = [
-  { name: 'Specialized Demo 8', short: 'DEMO 8', type: 'Двухподвес (Downhill / Freeride)', color: '#e31b23', fork_color: '#111111', full_sus: true, dual_crown: true, ebike: false, accel: 0.44, jump: -13.2, spin: 0.022, max_impact: 1.42, vmax: 21.0, desc: '200 мм хода. Прощает огромные дропы и кривые приземления. Средняя крутка.' },
-  { name: 'Specialized P.3', short: 'P.3', type: 'Хардтейл (Dirt Jump)', color: '#f59e0b', fork_color: '#222222', full_sus: false, dual_crown: false, ebike: false, accel: 0.54, jump: -14.6, spin: 0.029, max_impact: 1.05, vmax: 20.0, desc: '100 мм спереди, жёсткий зад. Выше прыжок и быстрые флипы, но жёстко на дропах.' },
-  { name: 'Santa Cruz Nomad', short: 'NOMAD', type: 'Двухподвес (Enduro / All-Mountain)', color: '#06b6d4', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, accel: 0.49, jump: -13.8, spin: 0.025, max_impact: 1.28, vmax: 22.0, desc: '170 мм хода. Золотая середина: отличная скорость, прыжок и мягкая подвеска.' },
-  { name: 'NS Metropolis', short: 'METROPOLIS', type: 'Хардтейл (Street / Park)', color: '#a855f7', fork_color: '#111111', full_sus: false, dual_crown: false, ebike: false, accel: 0.56, jump: -14.8, spin: 0.032, max_impact: 0.98, vmax: 21.0, desc: '80 мм спереди. Максимальный разгон и безумная скорость крутки для стрита.' },
-  { name: 'Turbo Levo E-MTB', short: 'TURBO LEVO', type: 'Электро-эндуро (E-Bike 700Wh)', color: '#10b981', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: true, accel: 0.42, jump: -13.2, spin: 0.020, max_impact: 1.36, vmax: 22.0, desc: 'Режимы ECO / TRAIL / TURBO (клавиша V). Зарядка при торможении. 160 мм хода.' },
+  { name: 'Specialized Demo 8', short: 'DEMO 8', type: 'Двухподвес (Downhill / 200 мм)', color: '#e31b23', fork_color: '#111111', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 80.0, wr: 23.5, tire: 3.6, travel: 200, ha: 63, stanchion: '#f59e0b', accel: 0.44, jump: -13.2, spin: 0.022, max_impact: 1.42, max_vy: 26.5, vmax: 21.0, desc: 'Легенда даунхилла: 200 мм хода, двойная корона и длинная база. Прощает большие дропы, но на огромных горах при кривом приземлении подвеску можно пробить.' },
+  { name: 'Specialized P.3', short: 'P.3', type: 'Хардтейл (Dirt Jump / 100 мм)', color: '#f59e0b', fork_color: '#222222', full_sus: false, dual_crown: false, ebike: false, style: 'dj', wb: 73.0, wr: 22.5, tire: 3.2, travel: 100, ha: 69, stanchion: '#cbd5e1', accel: 0.54, jump: -14.6, spin: 0.029, max_impact: 1.05, max_vy: 17.5, vmax: 20.0, desc: '100 мм спереди, жёсткий зад и заниженное седло. Высокий прыжок и быстрые флипы, но жёсткие приземления ломают вилку.' },
+  { name: 'Santa Cruz Nomad', short: 'NOMAD', type: 'Двухподвес (Enduro / 170 мм)', color: '#06b6d4', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.0, wr: 23.2, tire: 3.4, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.49, jump: -13.8, spin: 0.025, max_impact: 1.28, max_vy: 23.5, vmax: 22.0, desc: '170 мм хода, современная длинная геометрия и низкий рулевой стакан. Золотая середина: быстрая, прыгучая и мягкая на дропах.' },
+  { name: 'NS Metropolis', short: 'METROPOLIS', type: 'Хардтейл (Street / Park)', color: '#a855f7', fork_color: '#111111', full_sus: false, dual_crown: false, ebike: false, style: 'street', wb: 72.0, wr: 22.3, tire: 3.1, travel: 80, ha: 70, stanchion: '#b6c2cf', accel: 0.56, jump: -14.8, spin: 0.032, max_impact: 0.98, max_vy: 16.5, vmax: 21.0, desc: 'Городской хардтейл с заниженной посадкой и 80 мм вилкой. Максимальный разгон и безумная крутка, но большие дропы — не его стихия.' },
+  { name: 'Turbo Levo E-MTB', short: 'TURBO LEVO', type: 'Электро-эндуро (E-Bike 700Wh)', color: '#10b981', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: true, style: 'ebike', wb: 79.0, wr: 23.5, tire: 3.6, travel: 160, ha: 65, stanchion: '#eab308', accel: 0.42, jump: -13.2, spin: 0.020, max_impact: 1.36, max_vy: 23.0, vmax: 22.0, desc: 'Режимы ECO / TRAIL / TURBO (клавиша V). Мотор и батарея в раме, зарядка при торможении, 160 мм хода и тяжёлый уверенный ход.' },
+  { name: 'Santa Cruz V10', short: 'V10', type: 'Двухподвес (Downhill / 215 мм)', color: '#facc15', fork_color: '#0f172a', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 81.0, wr: 23.6, tire: 3.8, travel: 215, ha: 62.5, stanchion: '#f59e0b', accel: 0.41, jump: -13.0, spin: 0.020, max_impact: 1.46, max_vy: 28.0, vmax: 22.0, desc: 'Флагманский даунхилльщик: 215 мм хода, двойная корона, самая длинная база и уверенная посадка. Держит гигантские дропы, но требует точного выравнивания в воздухе.' },
+  { name: 'Trek Slash 9.9', short: 'SLASH', type: 'Двухподвес (Enduro / 170 мм)', color: '#ef4444', fork_color: '#111827', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.5, wr: 23.3, tire: 3.5, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.46, jump: -13.7, spin: 0.024, max_impact: 1.35, max_vy: 24.0, vmax: 22.4, desc: 'Эндуро-ракета с 170 мм хода и настройкой под агрессивный спуск. Очень быстрая и стабильная, но на огромных дропах требует аккуратности.' },
+  { name: 'Specialized Stumpjumper EVO', short: 'STUMPY EVO', type: 'Двухподвес (Trail / 150 мм)', color: '#22c55e', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'trail', wb: 76.5, wr: 23.0, tire: 3.4, travel: 150, ha: 65.5, stanchion: '#cbd5e1', accel: 0.50, jump: -14.0, spin: 0.026, max_impact: 1.26, max_vy: 22.0, vmax: 22.0, desc: 'Универсальный трейловый велосипед с 150 мм хода и лёгкой рамой. Отлично балансирует скорость, прыжок и мягкость подвески на любых трассах.' },
+  { name: 'Specialized S-Works Epic', short: 'S-WORKS EPIC', type: 'Двухподвес (XC Race / 100 мм)', color: '#f8fafc', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: false, style: 'xc', wb: 73.0, wr: 23.0, tire: 3.0, travel: 100, ha: 68, stanchion: '#cbd5e1', accel: 0.55, jump: -14.2, spin: 0.028, max_impact: 1.15, max_vy: 20.0, vmax: 23.6, desc: 'Кросс-кантрийный карбоновый снаряд: 100 мм хода, крутой рулевой стакан и самая высокая максималка. Очень лёгкий — на жёстких дропах ломается первым.' },
+  { name: 'Surly Moonlander', short: 'MOONLANDER', type: 'Фэтбайк (Rigid / шины 4.8")', color: '#f97316', fork_color: '#111827', full_sus: false, dual_crown: false, ebike: false, style: 'fat', wb: 79.0, wr: 25.0, tire: 8.0, travel: 0, ha: 68, stanchion: '#94a3b8', accel: 0.45, jump: -13.3, spin: 0.024, max_impact: 1.08, max_vy: 18.5, vmax: 21.2, desc: 'Фэтбайк с шинами 4.8 дюйма: огромные колёса и толстая резина мягко глотают неровности, но жёсткая вилка и рама не любят высоких дропов.' },
 ];
 const E_MODES = [
   ['ECO', 0.14, 0.03, '#10b981'],
@@ -198,6 +234,8 @@ const MAPS = [
   { name: 'Пустынные бэдленды', tag: 'Desert • длинные гепы', period: 2800, terrain: terrainDesert, bg: 'desert', weather: 'dust', accent: '#fbbf24', friction: 0.9938, sky_top: '#1f5e8f', sky_bottom: '#f7d08a', ground: '#b07a45', ground_far: '#e0b27a', ground_dark: '#7a5129', trail: '#c98e55', trail_dark: '#b17a45', surface: '#ffe2a8', dirt: ['#c98e55', '#8f5e2e', '#f5d08a'], desc: 'Столовые горы, кактусы и длинные пролёты. Ветер гонит пыль по трассе.' },
   { name: 'Индустриальный завод', tag: 'Factory • крыши и контейнеры', period: 2600, terrain: terrainFactory, bg: 'factory', weather: 'ash', accent: '#fb923c', friction: 0.9935, sky_top: '#1f2933', sky_bottom: '#6b7280', ground: '#4b4f57', ground_far: '#7b8088', ground_dark: '#2f3238', trail: '#6b7078', trail_dark: '#5c6168', surface: '#f59e0b', dirt: ['#9ca3af', '#6b7280', '#f59e0b'], desc: 'Ровные крыши, резкие обрывы и металлические трамплины. Идеально для гриндов.' },
   { name: 'Олимпийский байк-парк', tag: 'Bike Park • флоу', period: 3200, terrain: terrainBikepark, bg: 'bikepark', weather: 'leaves', accent: '#34d399', friction: 0.994, sky_top: '#0e3a5c', sky_bottom: '#9ad9f0', ground: '#3f7d4e', ground_far: '#7fc59a', ground_dark: '#254d30', trail: '#a9764a', trail_dark: '#96683f', surface: '#f0d59a', dirt: ['#a9764a', '#7c5433', '#e0b27a'], desc: 'Большие плавные трамплины и длинные полки. Трасса для красивых связок и комбо.' },
+  { name: 'Пустая прямая', tag: 'Empty • ровная дорога без препятствий', period: 8000, terrain: terrainFlat, bg: 'empty', weather: null, accent: '#e2e8f0', friction: 0.994, sky_top: '#173a61', sky_bottom: '#a9d3ee', ground: '#3f4650', ground_far: '#8a97a8', ground_dark: '#252a32', trail: '#667080', trail_dark: '#525b68', surface: '#e2e8f0', dirt: ['#9ca3af', '#6b7280', '#e5e7eb'], desc: 'Полностью пустая трасса-полигон: только бесконечная прямая дорога, ровный асфальт и чистое небо. Никаких горок, трамплинов и декораций — разгоняйся и тренируй трюки.' },
+  { name: 'Гигантские горы', tag: 'Extreme • очень высоко и круто', period: 18000, terrain: terrainExtreme, bg: 'extreme', weather: 'snow', accent: '#f97316', friction: 0.9942, sky_top: '#07182b', sky_bottom: '#6aa6c9', ground: '#3d434c', ground_far: '#8795a5', ground_dark: '#262b33', trail: '#5d6470', trail_dark: '#4c525c', surface: '#f1f5f9', dirt: ['#6b7280', '#4b5563', '#e2e8f0'], desc: 'Огромная трасса с высоченными крутыми горами и гигантскими дропами. На неправильном приземлении можно пробить и сломать подвеску даже у даунхильного двухподвеса!' },
 ];
 for (const mm of MAPS) {
   if (['night', 'ice', 'volcano', 'city'].includes(mm.bg)) {
@@ -222,11 +260,13 @@ const TRICK_LABELS = {};
 for (const t of HOLD_TRICKS) TRICK_LABELS[t[1]] = [t[4], t[3]];
 const HOSPITAL_INJURIES = [
   ['ТЫ УМЕР!', 'Врачи успели откачать... почти'],
-  ['ТЫ СЛОМАЛ НОГУ!', 'Гипс на 6 недель, но ты выпишешься через 3 секунды'],
+  ['ТЫ СЛОМАЛ НОГУ!', 'Гипс на 6 недель, но ты выпишешься через 2 секунды'],
   ['ТЫ СЛОМАЛ РУКУ!', 'Рука в гипсе, зато есть время подумать о технике'],
   ['ТЫ СЛОМАЛ РЁБРА!', 'Дышать больно, но жить будешь'],
   ['ТЫ СЛОМАЛ ПОЗВОНОЧНИК!', 'Спина в корсете — береги её'],
   ['ТЫ РАЗБИЛ ГОЛОВУ!', 'Голова забинтована, шлем бы не помешал'],
+  ['ТЫ СЛОМАЛ ПОДВЕСКУ!', 'Амортизатор пробит, но через 2 секунды тебя уже выпишут'],
+  ['ТЫ РАЗБИЛ ВЕЛОСИПЕД!', 'Вилка и рама не выдержали — байк в ремонт, ты в гипс'],
 ];
 const HAND_POSE = { 'NO-HANDER': [-50, -95], 'TUCK': [-150, 130], 'NOTHING': [170, -70], 'INDIAN': [95, 20], 'SEATGRAB': [-60, 170] };
 const LEFT_RELEASED = ['NO-HANDER', 'TUCK', 'NOTHING', 'SEATGRAB'];
@@ -350,13 +390,14 @@ function drawBackground(m, camX, horizon) {
   else if (bg === 'volcano') sun = [0.78, 0.40, 36, '#ef4444', '#7c2d12'];
   else if (bg === 'factory') sun = [0.78, 0.36, 26, '#fca5a5', '#9ca3af'];
   else if (bg === 'alpine') sun = [0.80, 0.26, 30, '#fef9c3', '#e0f2fe'];
+  else if (bg === 'extreme') sun = [0.80, 0.24, 36, '#fef9c3', '#e0f2fe'];
   if (sun) {
     const px = W * sun[0], py = horizon * sun[1], r = sun[2];
     OV(px - r * 2.4, py - r * 2.4, px + r * 2.4, py + r * 2.4, lerpColor(m.sky_top, sun[4], 0.28));
     OV(px - r * 1.5, py - r * 1.5, px + r * 1.5, py + r * 1.5, lerpColor(m.sky_bottom, sun[4], 0.55));
     OV(px - r, py - r, px + r, py + r, sun[3]);
   }
-  if (['forest', 'alpine', 'bikepark', 'desert', 'ice'].includes(bg)) {
+  if (['forest', 'alpine', 'bikepark', 'desert', 'ice', 'extreme'].includes(bg)) {
     const ccol = lerpColor(m.sky_bottom, '#ffffff', 0.45);
     for (let i = 0; i < 5; i++) {
       const cx0 = mod(i * 317 + 90 - camX * 0.1, W + 400) - 200;
@@ -428,6 +469,12 @@ function drawBackground(m, camX, horizon) {
     bgPeaks(camX, horizon, 40, 160, 0.0024, lerpColor(m.sky_bottom, '#2f6b5a', 0.45), 0.07, 1.9);
     bgRidge(camX, horizon, 70, 80, 0.005, '#2f6a4c', 0.15, 3.1);
     bgRidge(camX, horizon, 95, 44, 0.010, '#28583f', 0.28, 0.3);
+  } else if (bg === 'extreme') {
+    bgPeaks(camX, horizon, 10, 360, 0.0013, lerpColor(m.sky_bottom, '#1f3f5c', 0.55), 0.05, 0.6);
+    bgPeaks(camX, horizon, 70, 310, 0.0021, '#2b4f6b', 0.12, 2.4);
+    bgPeaks(camX, horizon, 120, 250, 0.0029, '#e6f2ff', 0.19, 1.1);
+    bgPeaks(camX, horizon, 160, 190, 0.0040, '#4b6d8a', 0.27, 0.3);
+    bgRidge(camX, horizon, 180, 56, 0.008, '#1f2d3d', 0.34, 0.9);
   }
 }
 
@@ -524,6 +571,7 @@ function decorKindFor(bg, k, r1, ox) {
     case 'volcano': return r1 < 0.45 ? 'pillar' : (r1 < 0.75 ? 'deadtree' : 'rock');
     case 'desert': return r1 < 0.55 ? 'cactus' : (r1 < 0.85 ? 'rock' : 'spire');
     case 'factory': return r1 < 0.35 ? 'container' : (r1 < 0.6 ? 'barrel' : 'barrier');
+    case 'extreme': return r1 < 0.42 ? 'snowpine' : (r1 < 0.72 ? 'rock' : 'spire');
     default: return (k % 3 === 0) ? 'flag' : (r1 < 0.6 ? 'pine' : 'bush');
   }
 }
@@ -539,10 +587,12 @@ function fpObjectKind(bg, r1, ox) {
     case 'volcano': return r1 < 0.45 ? 'pillar' : (r1 < 0.75 ? 'deadtree' : 'rock');
     case 'desert': return r1 < 0.55 ? 'cactus' : (r1 < 0.82 ? 'rock' : 'spire');
     case 'factory': return r1 < 0.35 ? 'container' : (r1 < 0.6 ? 'barrel' : 'barrier');
+    case 'extreme': return r1 < 0.42 ? 'snowpine' : (r1 < 0.72 ? 'rock' : 'spire');
     default: return (k % 3 === 0) ? 'flag' : (r1 < 0.6 ? 'pine' : 'bush');
   }
 }
 function drawSideDecor(m, camX, offY) {
+  if (m.bg === 'empty') return;
   const step = 92;
   const k0 = Math.floor((camX - 100) / step), k1 = Math.ceil((camX + W + 100) / step);
   for (let k = k0; k <= k1; k++) {
@@ -552,7 +602,7 @@ function drawSideDecor(m, camX, offY) {
   }
 }
 function drawFrontDecor(m, camX, offY) {
-  if (m.bg === 'city' || m.bg === 'factory') return;
+  if (m.bg === 'city' || m.bg === 'factory' || m.bg === 'empty') return;
   const step = 74;
   const k0 = Math.floor((camX - 40) / step), k1 = Math.ceil((camX + W + 40) / step);
   for (let k = k0; k <= k1; k++) {
@@ -578,88 +628,254 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
     const rr = rot(px * scale * yawScale, py * squish * scale, angle);
     return [sx + rr[0], sy + rr[1]];
   };
-  const rComp = spec.full_sus ? rSusp : 0, fComp = fSusp, wr = 22.0;
-  function wheelLocal(cx0, cy0) {
+  const seg = (a, b, color, w) => {
+    const pa = p(a[0], a[1]), pb = p(b[0], b[1]);
+    L([pa[0], pa[1], pb[0], pb[1]], color, Math.max(0.9, w * scale));
+  };
+  const poly = (pts, fill, stroke, lw) => {
+    const flat = [];
+    for (const q of pts) { const t = p(q[0], q[1]); flat.push(t[0], t[1]); }
+    P(flat, fill, stroke, lw ? Math.max(0.8, lw * scale) : 1);
+  };
+  const circ = (cx0, cy0, r, fill, stroke, lw) => {
+    const c = p(cx0, cy0);
+    O(c[0], c[1], Math.max(0.4, r * scale), Math.max(0.4, r * scale), fill,
+      stroke, lw ? Math.max(0.7, lw * scale) : 1);
+  };
+
+  const wr = spec.wr || 23;
+  const wb = spec.wb || 76;
+  const tireW = spec.tire || 3.3;
+  const style = spec.style || (spec.dual_crown ? 'dh' : spec.ebike ? 'ebike' : spec.full_sus ? 'trail' : 'dj');
+  const haDeg = spec.ha || ({ dh: 63, enduro: 65, trail: 66, xc: 68, dj: 69, street: 70, ebike: 65, fat: 68 }[style] || 66);
+  const ha = haDeg * Math.PI / 180;
+  const compF = Math.min(24, Math.max(0, fSusp)) * 0.55;
+  const compR = spec.full_sus ? Math.min(24, Math.max(0, rSusp)) * 0.55 : 0;
+  const frameDrop = compF * 0.62 + compR * 0.38;
+
+  // Геометрия рамы в локальных координатах: земля на y = 42.
+  const yA = 42 - wr;
+  const half = wb / 2;
+  const rearX = -half * whipScale;
+  const rearY = yA - compR * 0.18;
+  const frontX = half;
+  const frontY = yA;
+  const bbX = (-half + wb * 0.37) * whipScale;
+  const bbY = 42 - wr * 0.88 + frameDrop;
+  const stLen = wb * 0.34;
+  const seatX = bbX - stLen * 0.27;
+  const seatY = bbY - stLen * 0.96;
+  const forkLen = wb * 0.44 + (spec.travel || 120) * 0.012;
+  const crownX = frontX - Math.cos(ha) * forkLen;
+  const crownY = frontY - Math.sin(ha) * forkLen + frameDrop;
+  const htLen = Math.max(7, wb * 0.105);
+  const axisX = -Math.cos(ha), axisY = -Math.sin(ha);
+  const perpX = -axisY, perpY = axisX;
+  const htBotX = crownX + axisX * 0.5, htBotY = crownY + axisY * 0.5;
+  const htTopX = crownX + axisX * htLen, htTopY = crownY + axisY * htLen;
+  const ttHeadX = crownX + axisX * (htLen * 0.78);
+  const ttHeadY = crownY + axisY * (htLen * 0.78);
+  const dtHeadX = crownX + axisX * (htLen * 0.18);
+  const dtHeadY = crownY + axisY * (htLen * 0.18);
+  const ttSeatX = bbX + (seatX - bbX) * 0.90;
+  const ttSeatY = bbY + (seatY - bbY) * 0.90;
+  const postLen = ({ xc: 12, trail: 10, enduro: 8, dh: 4, dj: 1.5, street: 1.5, fat: 8, ebike: 8 }[style] || 8);
+  const sadX = seatX - postLen * 0.38, sadY = seatY - postLen * 0.95;
+
+  const col = spec.color;
+  const dark = lerpColor(col, '#000000', 0.42);
+  const lightCol = lerpColor(col, '#ffffff', 0.30);
+  const darkMetal = '#475569';
+  const stanchion = spec.stanchion || '#eab308';
+  const eCol = E_MODES[eModeIdx % E_MODES.length][3];
+
+  // Колёса: толщина покрышки, протектор, обод, спицы, тормозной диск, кассета.
+  function wheelLocal(cx0, cy0, isRear) {
     const cp = p(cx0, cy0);
-    const r = wr * scale;
-    O(cp[0], cp[1], r, r, null, '#0b0d10', Math.max(3, 5 * scale));
-    O(cp[0], cp[1], r * 0.78, r * 0.78, null, '#94a3b8', Math.max(1, 2 * scale));
-    for (let j = 0; j < 4; j++) {
-      const a = wheelRot + j * Math.PI / 4;
-      const e = p(cx0 + Math.cos(a) * wr * 0.78, cy0 + Math.sin(a) * wr * 0.78);
-      L([cp[0], cp[1], e[0], e[1]], '#64748b', Math.max(1, 1.5 * scale));
+    const rimR = Math.max(4, wr - tireW * 0.5 - 1.7);
+    const knobs = style === 'fat' ? 24 : 18;
+    for (let k = 0; k < knobs; k++) {
+      const a = wheelRot + k * (Math.PI * 2 / knobs);
+      const q1 = p(cx0 + Math.cos(a) * (wr - 1.2), cy0 + Math.sin(a) * (wr - 1.2));
+      const q2 = p(cx0 + Math.cos(a) * (wr - 0.15), cy0 + Math.sin(a) * (wr - 0.15));
+      L([q1[0], q1[1], q2[0], q2[1]], '#1f2937', Math.max(1, 1.05 * scale));
     }
-    O(cp[0], cp[1], Math.max(2, 4 * scale), Math.max(2, 4 * scale), '#cbd5e1');
+    O(cp[0], cp[1], Math.max(1, (wr - tireW * 0.5) * scale), Math.max(1, (wr - tireW * 0.5) * scale),
+      null, '#05070a', Math.max(2.2, tireW * scale));
+    O(cp[0], cp[1], Math.max(1, rimR * scale), Math.max(1, rimR * scale), null, '#94a3b8', Math.max(1, 1.25 * scale));
+    O(cp[0], cp[1], Math.max(0.5, (rimR - 1.0) * scale), Math.max(0.5, (rimR - 1.0) * scale), null, '#64748b', Math.max(0.7, 0.75 * scale));
+    for (let j = 0; j < 10; j++) {
+      const a = wheelRot + j * Math.PI / 5;
+      const e = p(cx0 + Math.cos(a) * (rimR - 0.6), cy0 + Math.sin(a) * (rimR - 0.6));
+      L([cp[0], cp[1], e[0], e[1]], '#64748b', Math.max(0.7, 0.85 * scale));
+    }
+    O(cp[0], cp[1], Math.max(1.2, 4.6 * scale), Math.max(1.2, 4.6 * scale), null, '#cbd5e1', Math.max(0.7, 0.85 * scale));
+    if (isRear) {
+      O(cp[0], cp[1], Math.max(1, 2.6 * scale), Math.max(1, 2.6 * scale), '#334155', '#0f172a', Math.max(0.6, 0.7 * scale));
+      O(cp[0], cp[1], Math.max(0.7, 1.1 * scale), Math.max(0.7, 1.1 * scale), '#94a3b8');
+    }
+    O(cp[0], cp[1], Math.max(1.5, 2.9 * scale), Math.max(1.5, 2.9 * scale), '#e2e8f0', '#334155', Math.max(0.7, 0.8 * scale));
+    O(cp[0], cp[1], Math.max(0.7, 1.1 * scale), Math.max(0.7, 1.1 * scale), '#0f172a');
   }
-  wheelLocal(-46.0 * whipScale, 20.0);
-  wheelLocal(46.0, 20.0);
-  const bb = p(-6 * whipScale, 10 + rComp);
-  const seat = p(-22 * whipScale, -16 + rComp);
-  const htTop = p(26, -34 + fComp * 0.7);
-  const htBot = p(30, -12 + fComp * 0.7);
-  const rw = p(-46 * whipScale, 20), fw = p(46, 20);
-  const col = spec.color, dark = lerpColor(col, '#000000', 0.38);
-  L([rw[0], rw[1], bb[0], bb[1]], dark, Math.max(2, 6 * scale));
-  L([rw[0], rw[1], seat[0], seat[1]], dark, Math.max(2, 4 * scale));
-  if (spec.dual_crown) {
-    L([fw[0], fw[1], htTop[0], htTop[1]], spec.fork_color, Math.max(3, 6 * scale));
-    L([fw[0], fw[1], htBot[0], htBot[1]], '#94a3b8', Math.max(2, 3 * scale));
-  } else {
-    L([fw[0], fw[1], htBot[0], htBot[1]], spec.fork_color, Math.max(3, 5 * scale));
-    L([htBot[0], htBot[1], htTop[0], htTop[1]], '#cbd5e1', Math.max(2, 4 * scale));
+  wheelLocal(rearX, rearY, true);
+  wheelLocal(frontX, frontY, false);
+
+  // Задний треугольник и подвеска.
+  seg([bbX, bbY], [rearX, rearY], dark, 4.0);
+  seg([seatX, seatY - 0.5], [rearX, rearY], col, 3.4);
+  seg([bbX - 0.4, bbY - 0.4], [rearX + 0.6, rearY - 0.4], lightCol, 1.0);
+  circ(rearX, rearY, 1.6, '#0f172a');
+  circ(rearX, rearY, 0.8, '#94a3b8');
+
+  // Амортизатор (пружинный/воздушный).
+  function drawShock(a, b) {
+    seg(a, b, '#0f172a', 3.8);
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const pts = [];
+    const turns = 6;
+    for (let k = 0; k <= turns; k++) {
+      const tt = 0.15 + 0.70 * (k / turns);
+      const side = (k === 0 || k === turns) ? 0 : ((k % 2 === 0 ? 1 : -1) * 2.1);
+      const lx = a[0] + dx * tt + nx * side, ly = a[1] + dy * tt + ny * side;
+      const q = p(lx, ly);
+      pts.push(q[0], q[1]);
+    }
+    L(pts, '#fbbf24', Math.max(1.1, 1.5 * scale));
+    seg([a[0] + ux * 0.06 * len, a[1] + uy * 0.06 * len], [a[0] + ux * 0.94 * len, a[1] + uy * 0.94 * len], '#94a3b8', 1.0);
+    circ(a[0], a[1], 1.5, '#0f172a');
+    circ(b[0], b[1], 1.5, '#0f172a');
   }
   if (spec.full_sus) {
-    const shT = p(-14 * whipScale, -12 + rComp), shB = p(-4 * whipScale, 4 + rComp);
-    L([shB[0], shB[1], shT[0], shT[1]], '#fbbf24', Math.max(2, 4 * scale));
+    if (style === 'dh') {
+      const t1 = 0.26, t2 = 0.72;
+      const ax = ttSeatX + (ttHeadX - ttSeatX) * t1, ay = ttSeatY + (ttHeadY - ttSeatY) * t1 + 4.8;
+      const bx = ttSeatX + (ttHeadX - ttSeatX) * t2, by = ttSeatY + (ttHeadY - ttSeatY) * t2 + 4.8;
+      drawShock([ax, ay], [bx, by]);
+    } else {
+      const a = [bbX + (seatX - bbX) * 0.62, bbY + (seatY - bbY) * 0.62];
+      const bx = ttSeatX + (ttHeadX - ttSeatX) * 0.30, by = ttSeatY + (ttHeadY - ttSeatY) * 0.30;
+      drawShock([a[0] + 2.2, a[1] - 1.5], [bx, by + 4.2]);
+    }
   }
-  L([bb[0], bb[1], seat[0], seat[1]], col, Math.max(3, 5 * scale));
-  L([bb[0], bb[1], htBot[0], htBot[1]], col, Math.max(3, 7 * scale));
-  L([seat[0], seat[1], htTop[0], htTop[1]], col, Math.max(3, 5 * scale));
-  L([htBot[0], htBot[1], htTop[0], htTop[1]], col, Math.max(3, 6 * scale));
-  if (spec.ebike) {
-    const mcol = E_MODES[eModeIdx % E_MODES.length][3];
-    const bxm = bb[0] * 0.55 + htBot[0] * 0.45, bym = bb[1] * 0.55 + htBot[1] * 0.45;
-    O(bxm, bym, 11 * scale, 8 * scale, '#0f172a', mcol, 2);
-  }
-  const sad = p(-26 * whipScale, -18 + rComp);
-  L([seat[0], seat[1], sad[0] - 6 * scale, sad[1] - 2 * scale], '#111827', Math.max(3, 7 * scale));
-  const bar1 = p(20, -38 + fComp * 0.7), bar2 = p(32, -34 + fComp * 0.7);
-  L([bar1[0], bar1[1], bar2[0], bar2[1]], '#111827', Math.max(2, 4 * scale));
-  if (!showRider) return bb;
 
-  const hip = p(-24 * whipScale, -36 + rComp), shoulder = p(-4, -60 + rComp);
+  // Основные трубы рамы.
+  seg([bbX, bbY], [seatX, seatY], col, 4.6);
+  seg([bbX - 0.7, bbY - 0.2], [seatX - 0.7, seatY], lightCol, 1.0);
+  if (spec.ebike) {
+    seg([bbX, bbY], [dtHeadX, dtHeadY], '#0f172a', 8.2);
+    seg([bbX + 1.0, bbY - 0.4], [dtHeadX - 1.0, dtHeadY + 0.2], eCol, 2.6);
+    seg([bbX + 1.0, bbY - 2.0], [dtHeadX - 1.0, dtHeadY - 1.8], '#334155', 0.8);
+  } else {
+    seg([bbX, bbY], [dtHeadX, dtHeadY], col, 6.4);
+    seg([bbX - 0.9, bbY - 0.2], [dtHeadX - 0.8, dtHeadY], lightCol, 1.6);
+  }
+  seg([ttSeatX, ttSeatY], [ttHeadX, ttHeadY], col, 4.4);
+  seg([ttSeatX, ttSeatY - 0.8], [ttHeadX, ttHeadY - 0.8], lightCol, 1.1);
+  seg([htBotX, htBotY], [htTopX, htTopY], col, 6.0);
+  seg([htBotX + 0.8, htBotY], [htTopX + 0.8, htTopY], lightCol, 1.2);
+
+  // Вилка: корона, ноги (stanchions), lowers, пыльники.
+  const lowerMidX = crownX + (frontX - crownX) * 0.44;
+  const lowerMidY = crownY + (frontY - crownY) * 0.44;
+  const crownBar = (cx0, cy0, hl, colr, w) => {
+    seg([cx0 - perpX * hl, cy0 - perpY * hl], [cx0 + perpX * hl, cy0 + perpY * hl], colr, w);
+  };
+  if (spec.dual_crown) {
+    const ucX = htTopX + axisX * 1.6, ucY = htTopY + axisY * 1.6;
+    crownBar(ucX, ucY, 3.6, darkMetal, 3.0);
+    crownBar(crownX, crownY, 3.4, darkMetal, 3.0);
+    seg([ucX, ucY], [lowerMidX, lowerMidY], stanchion, 3.2);
+    seg([ucX + 0.6, ucY], [lowerMidX + 0.4, lowerMidY], '#fde68a', 0.8);
+    seg([lowerMidX, lowerMidY], [frontX, frontY], spec.fork_color, 4.4);
+    seg([lowerMidX + 0.8, lowerMidY], [frontX + 0.8, frontY], '#334155', 1.0);
+  } else {
+    crownBar(crownX, crownY, 3.4, darkMetal, 2.8);
+    seg([crownX, crownY], [lowerMidX, lowerMidY], stanchion, 3.0);
+    seg([crownX + 0.6, crownY], [lowerMidX + 0.4, lowerMidY], '#fde68a', 0.7);
+    seg([lowerMidX, lowerMidY], [frontX, frontY], spec.fork_color, 4.2);
+    seg([lowerMidX + 0.8, lowerMidY], [frontX + 0.8, frontY], '#334155', 1.0);
+  }
+  seg([lowerMidX - 2.0, lowerMidY], [lowerMidX + 2.0, lowerMidY], '#94a3b8', 3.0);
+
+  // Седло и подседельный штырь.
+  seg([seatX, seatY], [sadX, sadY], '#111827', 2.8);
+  seg([seatX - perpX * 2.2, seatY - perpY * 2.2], [seatX + perpX * 2.2, seatY + perpY * 2.2], darkMetal, 2.6);
+  poly([[sadX - 7.2, sadY - 1.4], [sadX + 4.5, sadY - 2.2], [sadX + 8.2, sadY - 0.4],
+        [sadX + 4.2, sadY + 1.3], [sadX - 5.2, sadY + 1.8]], '#111827', '#334155', 0.7);
+  seg([sadX - 5.0, sadY - 1.1], [sadX + 4.0, sadY - 1.8], '#475569', 0.8);
+
+  // Рулевая стойка, руль, грипсы и тормозная ручка.
+  const stemEndX = htTopX + axisX * 1.4 + 4.2, stemEndY = htTopY + axisY * 1.4 - 4.0;
+  seg([htTopX + axisX * 0.8, htTopY + axisY * 0.8], [stemEndX, stemEndY], '#111827', 3.2);
+  seg([stemEndX - 0.6, stemEndY - 0.2], [stemEndX + 0.6, stemEndY + 0.2], darkMetal, 2.4);
+  const barX = stemEndX + 1.2, barY = stemEndY - 2.4;
+  seg([barX - 5.2, barY - 2.6], [barX + 6.0, barY - 1.4], '#0f172a', 3.0);
+  seg([barX - 4.8, barY - 2.4], [barX - 5.8, barY - 1.6], '#334155', 4.2);
+  seg([barX + 5.4, barY - 1.6], [barX + 6.4, barY - 0.8], '#334155', 4.2);
+  seg([barX + 5.8, barY - 1.0], [barX + 9.4, barY + 2.2], '#cbd5e1', 1.2);
+
+  // Трансмиссия: цепь, звезда, кассета, переключатель, шатуны и педали.
+  const crankAng = pedaling ? pedalPhase : 0.45;
+  const crankR = 9.5;
+  const ped1 = [bbX + Math.cos(crankAng) * crankR, bbY + Math.sin(crankAng) * crankR];
+  const ped2 = [bbX - Math.cos(crankAng) * crankR, bbY - Math.sin(crankAng) * crankR];
+  seg([bbX, bbY - 4.8], [rearX, rearY - 2.6], '#1f2937', 1.3);
+  seg([bbX, bbY + 4.8], [rearX, rearY + 2.6], '#1f2937', 1.3);
+  seg([rearX - 0.8, rearY + 3.2], [rearX + 2.4, rearY + 5.4], '#1f2937', 2.0);
+  circ(rearX + 2.6, rearY + 5.6, 1.2, '#64748b');
+  if (spec.ebike) circ(bbX, bbY, 6.6, '#0f172a', eCol, 1.4);
+  circ(bbX, bbY, 5.4, '#1f2937', '#94a3b8', 0.9);
+  circ(bbX, bbY, 1.9, '#0f172a');
+  seg([bbX, bbY], ped1, darkMetal, 2.4);
+  seg([bbX, bbY], ped2, '#64748b', 2.0);
+  seg([ped1[0] - 2.6, ped1[1] + 1.5], [ped1[0] + 2.6, ped1[1] + 1.5], '#0f172a', 2.6);
+  seg([ped2[0] - 2.6, ped2[1] + 1.5], [ped2[0] + 2.6, ped2[1] + 1.5], '#0f172a', 2.6);
+
+  // Тормозные суппорты.
+  seg([frontX - 4.3, frontY - 2.6], [frontX - 4.3, frontY + 2.6], '#0f172a', 2.0);
+  seg([rearX + 4.0, rearY - 2.4], [rearX + 4.0, rearY + 2.4], '#0f172a', 2.0);
+
+  if (!showRider) return p(bbX, bbY);
+
+  // Райдер: посадка зависит от геометрии и стиля велосипеда.
+  const hip = p(sadX - 1.5, sadY - 13);
+  const shoulder = p(sadX + 20, sadY - 35);
+  const handBar = p(barX + 1.0, barY - 1.0);
   let extraArm = null, hands;
-  if (activeTrick === 'NO-HANDER') hands = p(-10, -68 + rComp);
-  else if (activeTrick === 'TUCK') hands = p(-2, -58 + rComp);
-  else if (activeTrick === 'NOTHING') { hands = p(50, -72 + rComp); extraArm = p(-52, -56 + rComp); }
-  else if (activeTrick === 'INDIAN') { hands = p(26, -30 + fComp * 0.7); extraArm = p(-42, 2 + rComp); }
-  else if (activeTrick === 'SEATGRAB') { hands = p(26, -30 + fComp * 0.7); extraArm = p(-32, -8 + rComp); }
+  if (activeTrick === 'NO-HANDER') hands = p(-10, -64 + frameDrop);
+  else if (activeTrick === 'TUCK') hands = p(-2, -54 + frameDrop);
+  else if (activeTrick === 'NOTHING') { hands = p(48, -68 + frameDrop); extraArm = p(-50, -52 + frameDrop); }
+  else if (activeTrick === 'INDIAN') { hands = handBar; extraArm = p(-42, 2 + frameDrop); }
+  else if (activeTrick === 'SEATGRAB') { hands = handBar; extraArm = p(-32, -8 + frameDrop); }
   else if (barTimer > 0) {
     const k = 1.0 - Math.abs((barTimer % 11) - 5.5) / 5.5;
-    hands = p(24 - 12 * k, -36 + fComp * 0.7 - 8 * k);
-  } else hands = p(26, -32 + fComp * 0.7);
+    hands = p(barX - 1 - 8 * k, barY - 6 * k);
+  } else hands = handBar;
 
   let feet;
-  if (activeTrick === 'SUPERMAN') feet = [p(-74, -42 + rComp), p(-66, -48 + rComp)];
-  else if (activeTrick === 'CAN-CAN') feet = [p(22, 4 + rComp), p(-10, 12 + rComp)];
-  else if (activeTrick === 'INDIAN') feet = [p(-70, 2 + rComp), p(-58, -8 + rComp)];
-  else if (activeTrick === 'NOTHING') feet = [p(-56, 4 + rComp), p(26, -4 + rComp)];
-  else if (pedaling) feet = [p(-6 + 13 * Math.cos(pedalPhase), 8 + rComp + 13 * Math.sin(pedalPhase)),
-                             p(-6 - 13 * Math.cos(pedalPhase), 8 + rComp - 13 * Math.sin(pedalPhase))];
-  else feet = [p(-10, 8 + rComp), p(2, 6 + rComp)];
+  if (activeTrick === 'SUPERMAN') feet = [p(-72, -40 + frameDrop), p(-64, -46 + frameDrop)];
+  else if (activeTrick === 'CAN-CAN') feet = [p(20, 2 + frameDrop), p(-10, 10 + frameDrop)];
+  else if (activeTrick === 'INDIAN') feet = [p(-68, 0 + frameDrop), p(-56, -10 + frameDrop)];
+  else if (activeTrick === 'NOTHING') feet = [p(-54, 2 + frameDrop), p(24, -6 + frameDrop)];
+  else feet = [p(ped1[0], ped1[1]), p(ped2[0], ped2[1])];
 
   for (const foot of feet) {
-    const kx = (hip[0] + foot[0]) / 2 + 9 * scale, ky = (hip[1] + foot[1]) / 2 - 2 * scale;
-    L([hip[0], hip[1], kx, ky, foot[0], foot[1]], '#e2e8f0', Math.max(3, 6 * scale));
+    const kx = (hip[0] + foot[0]) / 2 + 8 * scale, ky = (hip[1] + foot[1]) / 2 - 2 * scale;
+    L([hip[0], hip[1], kx, ky, foot[0], foot[1]], '#e2e8f0', Math.max(3, 5.6 * scale));
   }
   L([hip[0], hip[1], shoulder[0], shoulder[1]], '#f8fafc', Math.max(4, 8 * scale));
   L([shoulder[0], shoulder[1], hands[0], hands[1]], '#f8fafc', Math.max(3, 5 * scale));
   if (extraArm) L([shoulder[0], shoulder[1], extraArm[0], extraArm[1]], '#e2e8f0', Math.max(3, 5 * scale));
-  const head = p(2, -70 + rComp), hr = 10 * scale;
+  const headLocal = [sadX + 26, sadY - 44];
+  const head = p(headLocal[0], headLocal[1]);
+  const hr = 9.5 * scale;
   O(head[0], head[1], hr, hr, col, '#0f172a', Math.max(1, 1.5 * scale));
-  const v0 = p(4, -72 + rComp), v1 = p(13, -70 + rComp);
-  L([v0[0], v0[1], v1[0], v1[1]], '#e2e8f0', Math.max(2, 3 * scale));
-  return bb;
+  const v0 = p(headLocal[0] + 3.5, headLocal[1] - 5.2), v1 = p(headLocal[0] + 12.5, headLocal[1] - 4.2);
+  L([v0[0], v0[1], v1[0], v1[1]], col, Math.max(2, 3 * scale));
+  const g0 = p(headLocal[0] + 5.0, headLocal[1] + 1.0), g1 = p(headLocal[0] + 10.5, headLocal[1] + 1.0);
+  L([g0[0], g0[1], g1[0], g1[1]], '#0f172a', Math.max(1.5, 2.2 * scale));
+  return p(bbX, bbY);
 }
 
 /* ------------------------------- состояние -------------------------------- */
@@ -874,7 +1090,7 @@ function updateGame() {
   b.angle += b.v_angle; b.v_angle *= 0.87;
   b.wheel_rot += b.vx * 0.05;
 
-  const wheelbase = 46;
+  const wheelbase = (spec.wb || 76) / 2;
   const rxWorld = b.x - Math.cos(b.angle) * wheelbase;
   const fxWorld = b.x + Math.cos(b.angle) * wheelbase;
   const rGround = getTerrainHeight(rxWorld), fGround = getTerrainHeight(fxWorld);
@@ -885,20 +1101,26 @@ function updateGame() {
   if (b.y >= centerGround - RIDE_H) {
     if (!b.grounded) {
       const impact = b.vy;
+      const maxVy = spec.max_vy || (spec.full_sus ? 22.0 : 16.5);
       b.r_susp = spec.full_sus ? Math.min(24, impact * 1.5) : 0;
       b.f_susp = Math.min(24, impact * 1.5);
       const rawDiff = mod(b.angle - targetSlope + Math.PI, Math.PI * 2) - Math.PI;
       const angleDiff = Math.abs(rawDiff);
       b.angle = targetSlope + rawDiff;
-      const hardCrash = (!spec.full_sus && impact > 17 && angleDiff > 0.35);
+      const hardCrash = (!spec.full_sus && impact > maxVy && angleDiff > 0.20);
+      const susBreak = (impact > maxVy && (angleDiff > 0.10 || impact > maxVy + 4.5));
       const spinUnfinished = (b.spin_t >= 0 && b.spin_t < SPIN_FRAMES);
-      const bad = (angleDiff > spec.max_impact || hardCrash || b.whipping || RISKY_TRICKS.includes(b.active_trick) || spinUnfinished);
+      const bad = (angleDiff > spec.max_impact || hardCrash || susBreak || b.whipping || RISKY_TRICKS.includes(b.active_trick) || spinUnfinished);
       if (bad) {
         let cTxt;
         if (spinUnfinished) cTxt = 'Недокрут 360 — приземление на бок';
         else if (b.whipping) cTxt = 'Тейлвип на приземлении';
         else if (RISKY_TRICKS.includes(b.active_trick)) cTxt = 'Не отпустил трюк: ' + (TRICK_LABELS[b.active_trick] ? TRICK_LABELS[b.active_trick][0] : b.active_trick);
-        else if (hardCrash) cTxt = 'Пробил подвеску на жёстком дропе';
+        else if (susBreak && (spec.full_sus || spec.dual_crown)) {
+          if (spec.dual_crown) cTxt = 'Сломал подвеску на огромном дропе: вилка не выдержала удар';
+          else if (spec.ebike) cTxt = 'Пробил амортизатор и батарею на приземлении';
+          else cTxt = 'Пробил амортизатор — подвеска сломана!';
+        } else if (susBreak || hardCrash) cTxt = 'Сломал вилку и раму на жёстком приземлении';
         else if (rawDiff < 0) cTxt = 'Приземление на спину';
         else cTxt = 'Кувырок через руль';
         doCrash(cTxt);
@@ -1065,7 +1287,7 @@ function drawGameSide() {
   const gy = getTerrainHeight(b.x) + offY;
   const gap = gy - RIDE_H - (b.y + offY);
   const airH = clamp(gap / 140, 0, 1);
-  const sw = 46 * (1 - airH * 0.55);
+  const sw = ((spec.wb || 76) / 2) * (1 - airH * 0.55);
   if (gy < H + 50) O(bxScreen, gy, sw, 6, lerpColor(m.ground, '#000000', 0.45));
 
   let squish = b.active_trick === 'TABLETOP' ? 0.45 : 1.0;
@@ -1237,7 +1459,7 @@ function drawGameFirst() {
   let cur = 1e9;
   for (const a of ang) { if (a < cur) cur = a; prefixMin.push(cur); }
   const objs = [];
-  if (shift !== null) {
+  if (shift !== null && m.bg !== 'empty') {
     const stepO = 74;
     let ox = Math.floor((cx + 24) / stepO) * stepO;
     while (ox < cx + 1350) {
@@ -1321,14 +1543,18 @@ function drawHud(spec, m) {
   RC(mx0 - 6, my0 - 20, mx0 + mw + 6, my0 + 6, '#0b0f17', '#2a3345', 1);
   T('ТРАССА', mx0 - 4, my0 - 10, '#64748b', 8, { align: 'left', bold: true });
   const mpts = [];
-  for (let k = 0; k <= 60; k++) {
-    const hh = m.terrain(P0 * k / 60);
-    mpts.push(mx0 + mw * k / 60, my0 + mh * 0.5 - (hh - 430) * 0.045);
+  const mhs = [];
+  for (let k = 0; k <= 120; k++) mhs.push(m.terrain(P0 * k / 120));
+  const mmin = Math.min.apply(null, mhs), mmax = Math.max.apply(null, mhs);
+  const mspan = Math.max(1, mmax - mmin);
+  for (let k = 0; k <= 120; k++) {
+    mpts.push(mx0 + mw * k / 120, my0 + 3 + (mh - 6) * (mhs[k] - mmin) / mspan);
   }
   L(mpts, m.accent, 2);
   const px0 = mx0 + mw * mod(b.x, P0) / P0;
+  const pcy = my0 + 3 + (mh - 6) * (m.terrain(b.x) - mmin) / mspan;
   L([px0, my0 - 2, px0, my0 + mh + 2], '#ffffff', 1);
-  O(px0, my0 + mh * 0.5 - 4, 5, 5, m.accent, '#ffffff', 1);
+  O(px0, pcy, 5, 5, m.accent, '#ffffff', 1);
 
   // спидометр
   const spd = Math.floor(b.vx * 4), sxp = W - 96, syp = H - 76, r = 58;
@@ -1472,7 +1698,7 @@ function drawHospital() {
 
   // таймер выписки
   const frac = clamp(hospitalTimer / HOSPITAL_FRAMES, 0, 1);
-  const rem = 3.0 * frac;
+  const rem = HOSPITAL_SECONDS * frac;
   const bx0 = W / 2 - 260, bx1 = W / 2 + 260, by0 = 626, by1 = 682;
   RC(bx0, by0, bx1, by1, '#0f1b2b', '#64748b', 2);
   T('ВЫПИСКА ИЗ БОЛЬНИЦЫ ЧЕРЕЗ ' + rem.toFixed(1) + ' с', W / 2, by0 + 20, '#f8fafc', 15, { bold: true });
@@ -1494,65 +1720,72 @@ function drawMenu() {
   const spec = BIKES[selectedBike], m = MAPS[mapIdx];
   ctx.clearRect(0, 0, W, H);
   for (let i = 0; i < 10; i++) RC(0, H * i / 10 - 1, W, H * (i + 1) / 10 + 1, lerpColor('#0a0d14', '#182033', i / 9));
-  T('MTB GARAGE 2.0  //  ГАРАЖ И ТРАССЫ', W / 2, 34, '#ffffff', 24, { bold: true });
-  T('A / D — велосипед   •   W / S — трасса   •   ENTER / ПРОБЕЛ — старт   •   на телефоне — кнопки внизу', W / 2, 64, '#94a3b8', 11);
+  T('MTB GARAGE 2.0  //  ГАРАЖ И ТРАССЫ', W / 2, 22, '#ffffff', 21, { bold: true });
+  T('A / D — велосипед   •   W / S — трасса   •   ENTER / ПРОБЕЛ — старт   •   на телефоне — кнопки внизу', W / 2, 44, '#94a3b8', 10);
 
+  // Сетка велосипедов 5×2 (всего 10)
   const cardW = 208, gap = 12, startX = Math.floor((W - (cardW * 5 + gap * 4)) / 2);
+  const cardH = 32, cardGap = 4, bikesTop = 56;
   for (let i = 0; i < BIKES.length; i++) {
-    const bb = BIKES[i], cx = startX + i * (cardW + gap), sel = i === selectedBike;
-    RC(cx, 88, cx + cardW, 162, sel ? '#222a3d' : '#141a29', sel ? bb.color : '#2a3345', sel ? 3 : 1);
-    RC(cx + 1, 89, cx + cardW - 1, 95, bb.color);
-    T(bb.name, cx + cardW / 2, 119, '#ffffff', 11, { bold: true });
-    T(bb.short, cx + cardW / 2, 143, bb.color, 10, { bold: true });
+    const bb = BIKES[i], row = Math.floor(i / 5), col = i % 5;
+    const cx = startX + col * (cardW + gap), cy = bikesTop + row * (cardH + cardGap);
+    const sel = i === selectedBike;
+    RC(cx, cy, cx + cardW, cy + cardH, sel ? '#222a3d' : '#141a29', sel ? bb.color : '#2a3345', sel ? 2 : 1);
+    RC(cx + 1, cy + 1, cx + 4, cy + cardH - 1, bb.color);
+    T(bb.short, cx + cardW / 2 + 2, cy + cardH / 2, sel ? '#ffffff' : '#cbd5e1', 10, { bold: sel });
   }
 
-  RC(56, 176, W - 56, 556, '#101624', '#26304a', 2);
-  L([96, 470, 470, 470], '#475569', 4);
-  drawBikeModel(283, 386, 0, spec, 0, 0, 1, 1, false, 0, 2.0, 0, null, 0, 2);
-  T('ПРЕВЬЮ', 283, 510, '#475569', 9, { bold: true });
+  // Панель выбранного байка и трассы
+  RC(56, 130, W - 56, 510, '#101624', '#26304a', 2);
+  L([92, 424, 434, 424], '#475569', 4);
+  drawBikeModel(263, 340, 0, spec, 0, 0, 1, 1, false, 0, 2.0, 0, null, 0, 2);
+  T('ПРЕВЬЮ  •  ' + spec.name, 263, 448, '#64748b', 9, { bold: true });
 
-  const ix = 500;
-  T(spec.name, ix, 210, spec.color, 22, { align: 'left', bold: true });
-  T(spec.type, ix, 240, '#cbd5e1', 12, { align: 'left', bold: true });
-  wrapText(spec.desc, ix, 266, 590, 14, '#94a3b8', 10, false);
+  const ix = 470, iw = W - 56 - ix - 26;
+  T(spec.name, ix, 158, spec.color, 20, { align: 'left', bold: true });
+  T(spec.type, ix, 182, '#cbd5e1', 11, { align: 'left', bold: true });
+  wrapText(spec.desc, ix, 202, iw, 13, '#94a3b8', 10, false);
 
   const maxAcc = spec.ebike ? spec.accel + 0.48 : spec.accel;
   const stats = [
-    ['Подвеска / Прочность', spec.max_impact / 1.45],
+    ['Подвеска / Ударопрочность', (spec.max_vy || 20) / 28],
     ['Разгон / Тяга', maxAcc / 0.90],
     ['Высота прыжка', Math.abs(spec.jump) / 15.0],
     ['Скорость крутки', spec.spin / 0.033],
   ];
   for (let idx = 0; idx < stats.length; idx++) {
-    const sy = 340 + idx * 26;
+    const sy = 248 + idx * 22;
     T(stats[idx][0], ix, sy, '#94a3b8', 10, { align: 'left' });
-    RC(ix + 220, sy - 7, ix + 520, sy + 7, '#0b0f17');
-    RC(ix + 220, sy - 7, ix + 220 + Math.floor(300 * clamp(stats[idx][1], 0, 1)), sy + 7, spec.color);
+    RC(ix + 230, sy - 7, ix + 590, sy + 7, '#0b0f17');
+    RC(ix + 230, sy - 7, ix + 230 + Math.floor(360 * clamp(stats[idx][1], 0, 1)), sy + 7, spec.color);
   }
 
-  T('ТРАССА ' + (mapIdx + 1) + ': ' + m.name.toUpperCase(), ix, 462, m.accent, 13, { align: 'left', bold: true });
-  T(m.tag, ix, 482, '#cbd5e1', 9, { align: 'left', bold: true });
-  wrapText(m.desc, ix, 500, 590, 11, '#94a3b8', 9, false);
+  T('ТРАССА ' + (mapIdx + 1) + ' / ' + MAPS.length + ': ' + m.name.toUpperCase(), ix, 350, m.accent, 13, { align: 'left', bold: true });
+  T(m.tag, ix, 370, '#cbd5e1', 9, { align: 'left', bold: true });
+  wrapText(m.desc, ix, 388, iw, 11, '#94a3b8', 9, false);
 
-  const px0 = ix, py0 = 530, pw = 590, ph = 22;
+  const px0 = ix, py0 = 436, pw = iw, ph = 22;
   RC(px0, py0, px0 + pw, py0 + ph, '#0b0f17', '#2a3345', 1);
-  const prof = [], P0 = m.period;
+  const prof = [], hs = [], P0 = m.period;
+  for (let k = 0; k <= 80; k++) hs.push(m.terrain(P0 * k / 80));
+  const hmin = Math.min.apply(null, hs), hmax = Math.max.apply(null, hs);
+  const span = Math.max(1, hmax - hmin);
   for (let k = 0; k <= 80; k++) {
-    const hh = m.terrain(P0 * k / 80);
-    prof.push(px0 + pw * k / 80, py0 + ph * 0.5 - (hh - 430) * 0.055);
+    prof.push(px0 + 3 + (pw - 6) * k / 80, py0 + 3 + (ph - 6) * (hs[k] - hmin) / span);
   }
   L(prof, m.accent, 2);
 
-  const chipW = 208, chipH = 28, chipGap = 8;
-  const sx0 = Math.floor((W - (chipW * 5 + chipGap * 4)) / 2);
+  const chipW = 176, chipH = 28, chipGap = 8, chipCols = 6;
+  const sx0 = Math.floor((W - (chipW * chipCols + chipGap * (chipCols - 1))) / 2);
   for (let i = 0; i < MAPS.length; i++) {
-    const mm = MAPS[i], row = Math.floor(i / 5), col = i % 5;
-    const x = sx0 + col * (chipW + chipGap), y = 568 + row * 34, sel = i === mapIdx;
+    const mm = MAPS[i], row = Math.floor(i / chipCols), col = i % chipCols;
+    const x = sx0 + col * (chipW + chipGap), y = 522 + row * 32, sel = i === mapIdx;
     RC(x, y, x + chipW, y + chipH, sel ? '#22304a' : '#131a29', sel ? mm.accent : '#2a3345', sel ? 2 : 1);
-    T((i + 1) + '. ' + mm.name, x + 10, y + chipH / 2, sel ? '#ffffff' : '#94a3b8', 9, { align: 'left', bold: sel });
+    T((i + 1) + '. ' + mm.name, x + 8, y + chipH / 2, sel ? '#ffffff' : '#94a3b8', 9, { align: 'left', bold: sel });
   }
-  T('T — вид от 1 лица   •   G — 360 спин   •   B / Y / N / J — новые трюки   •   V / TAB — мотор   •   SHIFT — мануал/гринд   •   P — пауза', W / 2, 654, '#cbd5e1', 10);
-  T('Совет: в воздухе удерживай A или D для флипа и выравнивай байк перед приземлением — за ровный вкат дают бонус и комбо!', W / 2, 678, '#64748b', 9);
+  T('T — вид от 1 лица  •  G — 360 спин  •  B / Y / N / J — трюки  •  V / TAB — мотор  •  SHIFT — мануал/гринд  •  P — пауза', W / 2, 604, '#cbd5e1', 9);
+  T('Совет: в воздухе удерживай A или D для флипа и выравнивай байк перед приземлением — за ровный вкат дают бонус и комбо!', W / 2, 626, '#64748b', 9);
+  T('Новое: 5 байков и 2 трассы. На «Гигантских горах» даже двухподвес ломается при кривом приземлении — приземляйся ровно!', W / 2, 648, '#f97316', 9);
 }
 
 /* -------------------------- ввод: клавиатура и тач -------------------------- */
