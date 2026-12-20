@@ -1561,9 +1561,235 @@ const elTouch = document.getElementById('touch');
 const elTricks = document.getElementById('tricks');
 
 function syncUI() {
-  if (elMenu) elMenu.classList.toggle('hidden', gameState !== 'MENU');
-  if (elTouch) elTouch.classList.toggle('hidden', gameState === 'MENU' || gameState === 'HOSPITAL');
-  if (elTricks && gameState !== 'PLAY' && gameState !== 'PAUSE') elTricks.classList.add('hidden');
+  if (elMenu) elMenu.classList.toggle('hidden', gameState !== 'MENU' || editControls);
+  if (elTouch) elTouch.classList.toggle('hidden', !(editControls || (gameState !== 'MENU' && gameState !== 'HOSPITAL')));
+  if (elTricks && (editControls || (gameState !== 'PLAY' && gameState !== 'PAUSE'))) elTricks.classList.add('hidden');
+}
+
+/* ----------------------- раскладка сенсорного управления ----------------------- */
+const CTL_KEY = 'mtb_controls_v1';
+const CTL_SCHEMES = ['std', 'gastop', 'jumptop', 'custom'];
+const CTL_DEFAULT = 'jumptop';
+let editControls = false;
+let controlsCfg = { scheme: CTL_DEFAULT, pos: null };
+let dragState = null;
+
+function loadControls() {
+  try {
+    const raw = localStorage.getItem(CTL_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o || CTL_SCHEMES.indexOf(o.scheme) < 0) return;
+    controlsCfg.scheme = o.scheme;
+    controlsCfg.pos = (o.pos && typeof o.pos === 'object') ? o.pos : null;
+    if (controlsCfg.scheme === 'custom' && !controlsCfg.pos) controlsCfg.scheme = CTL_DEFAULT;
+  } catch (err) { /* ignore */ }
+}
+
+function saveControls() {
+  try { localStorage.setItem(CTL_KEY, JSON.stringify(controlsCfg)); } catch (err) { /* ignore */ }
+}
+
+function ctlButtons() {
+  return ['w', 'space', 'a', 'd']
+    .map((k) => document.querySelector('#touch .tbtn.movable[data-key="' + k + '"]'))
+    .filter(Boolean);
+}
+
+function ctlSizeClass(btn) {
+  if (btn.classList.contains('wide')) return 'wide';
+  if (btn.classList.contains('steer')) return 'steer';
+  return 'big';
+}
+
+function applyCustomPositions() {
+  const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+  const pos = controlsCfg.pos || {};
+  ctlButtons().forEach((btn) => {
+    const p = pos[btn.dataset.key];
+    if (!p) return;
+    btn.classList.remove('big', 'wide');
+    if (p.c === 'wide') btn.classList.add('wide');
+    else if (p.c === 'steer') btn.classList.add('steer');
+    else btn.classList.add('big');
+    btn.classList.add('abs');
+    const w = btn.offsetWidth || 0, h = btn.offsetHeight || 0;
+    let x = Math.round(p.x * vw), y = Math.round(p.y * vh);
+    x = Math.max(0, Math.min(vw - w, x));
+    y = Math.max(0, Math.min(vh - h, y));
+    btn.style.position = 'fixed';
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+    btn.style.zIndex = 34;
+  });
+}
+
+function applyLayout() {
+  const elTouchEl = document.getElementById('touch');
+  if (!elTouchEl) return;
+  const scheme = CTL_SCHEMES.indexOf(controlsCfg.scheme) >= 0 ? controlsCfg.scheme : CTL_DEFAULT;
+  elTouchEl.classList.remove('scheme-std', 'scheme-gastop', 'scheme-jumptop', 'scheme-custom');
+  elTouchEl.classList.add('scheme-' + scheme);
+  const top = elTouchEl.querySelector('.pad-left-top');
+  const right = elTouchEl.querySelector('.pad-right');
+  const gas = elTouchEl.querySelector('.tbtn[data-key="w"]');
+  const jump = elTouchEl.querySelector('.tbtn[data-key="space"]');
+  const steerA = elTouchEl.querySelector('.tbtn[data-key="a"]');
+  const steerD = elTouchEl.querySelector('.tbtn[data-key="d"]');
+  if (!top || !right || !gas || !jump || !steerA || !steerD) return;
+  ctlButtons().forEach((b) => {
+    b.classList.remove('abs', 'big', 'wide');
+    b.removeAttribute('style');
+  });
+  gas.classList.add('big');
+  jump.classList.add('big');
+  if (scheme === 'custom') {
+    steerA.classList.add('steer');
+    steerD.classList.add('steer');
+    applyCustomPositions();
+    return;
+  }
+  if (scheme === 'std') {
+    right.appendChild(gas);
+    right.appendChild(jump);
+  } else if (scheme === 'gastop') {
+    gas.classList.remove('big');
+    gas.classList.add('wide');
+    top.appendChild(gas);
+    right.appendChild(jump);
+  } else {
+    jump.classList.remove('big');
+    jump.classList.add('wide');
+    top.appendChild(jump);
+    right.appendChild(gas);
+  }
+}
+
+function refreshControlsPanel() {
+  document.querySelectorAll('#controls-panel .cp-btn[data-scheme]').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.scheme === controlsCfg.scheme);
+  });
+  const hint = document.getElementById('cpHint');
+  if (hint) {
+    hint.textContent = controlsCfg.scheme === 'custom'
+      ? 'Сейчас: своя раскладка. Её можно поменять, нажав «РАССТАВИТЬ КНОПКИ САМОМУ».'
+      : 'Выбери схему или расставь кнопки под себя — настройка сохранится на этом устройстве.';
+  }
+}
+
+function openControlsPanel() {
+  if (editControls) return;
+  if (gameState === 'PLAY') { gameState = 'PAUSE'; keys.clear(); syncUI(); }
+  const panel = document.getElementById('controls-panel');
+  if (panel) panel.classList.remove('hidden');
+  refreshControlsPanel();
+}
+
+function closeControlsPanel() {
+  const panel = document.getElementById('controls-panel');
+  if (panel) panel.classList.add('hidden');
+}
+
+function setScheme(scheme) {
+  if (scheme !== 'custom' && CTL_SCHEMES.indexOf(scheme) < 0) scheme = CTL_DEFAULT;
+  controlsCfg.scheme = scheme;
+  if (scheme !== 'custom') controlsCfg.pos = null;
+  applyLayout();
+  saveControls();
+  refreshControlsPanel();
+}
+
+function enterCustomLayout() {
+  closeControlsPanel();
+  editControls = true;
+  syncUI();
+  const elTouchEl = document.getElementById('touch');
+  if (elTouchEl) elTouchEl.classList.add('editing');
+  const vw = window.innerWidth || 1, vh = window.innerHeight || 1;
+  const pos = {};
+  ctlButtons().forEach((btn) => {
+    const r = btn.getBoundingClientRect();
+    pos[btn.dataset.key] = { x: r.left / vw, y: r.top / vh, c: ctlSizeClass(btn) };
+  });
+  controlsCfg.pos = pos;
+  controlsCfg.scheme = 'custom';
+  saveControls();
+  applyLayout();
+  const bar = document.getElementById('layout-bar');
+  if (bar) bar.classList.remove('hidden');
+}
+
+function finishEditControls() {
+  editControls = false;
+  const elTouchEl = document.getElementById('touch');
+  if (elTouchEl) elTouchEl.classList.remove('editing');
+  const bar = document.getElementById('layout-bar');
+  if (bar) bar.classList.add('hidden');
+  if (dragState) { dragState.btn.classList.remove('dragging'); dragState = null; }
+  if (controlsCfg.scheme === 'custom' && controlsCfg.pos) applyLayout();
+  saveControls();
+  syncUI();
+}
+
+function startDrag(btn, e) {
+  const r = btn.getBoundingClientRect();
+  dragState = { btn, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+  btn.classList.add('dragging');
+  try { if (btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+}
+
+function moveDrag(e) {
+  if (!dragState || e.pointerId !== dragState.id) return;
+  if (e.cancelable) e.preventDefault();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let x = e.clientX - dragState.dx, y = e.clientY - dragState.dy;
+  x = Math.max(0, Math.min(vw - dragState.w, x));
+  y = Math.max(0, Math.min(vh - dragState.h, y));
+  dragState.btn.style.left = Math.round(x) + 'px';
+  dragState.btn.style.top = Math.round(y) + 'px';
+}
+
+function endDrag(e) {
+  if (!dragState) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
+  const btn = dragState.btn;
+  btn.classList.remove('dragging');
+  const r = btn.getBoundingClientRect();
+  if (controlsCfg.pos) {
+    controlsCfg.pos[btn.dataset.key] = {
+      x: r.left / (window.innerWidth || 1),
+      y: r.top / (window.innerHeight || 1),
+      c: ctlSizeClass(btn),
+    };
+    saveControls();
+  }
+  dragState = null;
+}
+
+function initControlsUI() {
+  const ctrlBtnEl = document.getElementById('ctrlBtn');
+  if (ctrlBtnEl) ctrlBtnEl.addEventListener('click', openControlsPanel);
+  const panel = document.getElementById('controls-panel');
+  if (panel) {
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel) { closeControlsPanel(); return; }
+      const schemeBtn = e.target.closest('[data-scheme]');
+      if (schemeBtn) { setScheme(schemeBtn.dataset.scheme); }
+    });
+  }
+  const moveBtn = document.getElementById('cpMoveBtn');
+  if (moveBtn) moveBtn.addEventListener('click', enterCustomLayout);
+  const resetBtn = document.getElementById('cpResetBtn');
+  if (resetBtn) resetBtn.addEventListener('click', () => setScheme(CTL_DEFAULT));
+  const doneBtn = document.getElementById('cpDoneBtn');
+  if (doneBtn) doneBtn.addEventListener('click', closeControlsPanel);
+  const layoutDone = document.getElementById('layoutDone');
+  if (layoutDone) layoutDone.addEventListener('click', finishEditControls);
+  document.addEventListener('pointermove', moveDrag, { passive: false });
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => { if (controlsCfg.scheme === 'custom') applyCustomPositions(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { if (controlsCfg.scheme === 'custom') applyCustomPositions(); }, 250));
 }
 
 function keyFromEvent(e) {
@@ -1649,11 +1875,17 @@ if (typeof window !== 'undefined') {
     const k = btn.dataset.key;
     const down = (e) => {
       e.preventDefault();
+      if (editControls && btn.classList.contains('movable')) { startDrag(btn, e); return; }
       btn.classList.add('on');
       onKeyDown(k);
       try { if (btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     };
-    const up = (e) => { e.preventDefault(); btn.classList.remove('on'); onKeyUp(k); };
+    const up = (e) => {
+      e.preventDefault();
+      if (editControls && btn.classList.contains('movable')) return;
+      btn.classList.remove('on');
+      onKeyUp(k);
+    };
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
     btn.addEventListener('pointercancel', up);
@@ -1671,6 +1903,7 @@ if (typeof window !== 'undefined') {
       else if (act === 'bike-next') selectedBike = (selectedBike + 1) % BIKES.length;
       else if (act === 'map-prev') mapIdx = (mapIdx - 1 + MAPS.length) % MAPS.length;
       else if (act === 'map-next') mapIdx = (mapIdx + 1) % MAPS.length;
+      else if (act === 'controls') { openControlsPanel(); return; }
       else if (act === 'start') { startGame(); return; }
       syncUI();
     });
@@ -1679,6 +1912,9 @@ if (typeof window !== 'undefined') {
   if (btnTricks && elTricks) {
     btnTricks.addEventListener('pointerdown', (e) => { e.preventDefault(); elTricks.classList.toggle('hidden'); });
   }
+
+  // смена и настройка управления
+  initControlsUI();
 
   // полноэкранный режим
   const fsBtn = document.getElementById('fsBtn');
@@ -1772,6 +2008,8 @@ function loop(ts) {
 
 /* ------------------------------ старт и API -------------------------------- */
 if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
+  loadControls();
+  applyLayout();
   syncUI();
   drawMenu();
   requestAnimationFrame(loop);

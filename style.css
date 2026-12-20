@@ -31,11 +31,18 @@ canvas#game {
 }
 .mbtn:active { background: #33415a; }
 .mbtn.start { background: #16a34a; border-color: #4ade80; color: #fff; }
+.mbtn[data-menu="controls"] { border-color: #f59e0b; color: #fef3c7; }
+@media (max-width: 900px) {
+  #menu-ui { gap: 6px; }
+  .mbtn { padding: 8px 10px; font-size: 13px; min-height: 44px; border-radius: 12px; }
+}
 
 /* ---------- сенсорное управление ---------- */
 .ui { z-index: 30; }
 .pad { position: fixed; display: flex; gap: 10px; z-index: 30; }
 .pad-left { left: max(10px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); flex-direction: column; align-items: center; }
+.pad-left-top { display: flex; gap: 10px; align-items: flex-end; }
+.pad-left-top:empty { display: none; }
 .pad-left-row { display: flex; gap: 10px; }
 .pad-right { right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); align-items: flex-end; }
 .pad-top { top: max(8px, env(safe-area-inset-top)); right: 50%; transform: translateX(50%); gap: 8px; }
@@ -49,10 +56,13 @@ canvas#game {
   backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
 .tbtn:active, .tbtn.on { background: rgba(56, 189, 248, 0.55); border-color: #38bdf8; }
-.pad-left .tbtn { width: 74px; height: 74px; font-size: 26px; }
+.tbtn.steer { width: 74px; height: 74px; font-size: 26px; }
 .tbtn.big { width: 86px; height: 86px; font-size: 14px; }
-.tbtn.jump { width: 158px; height: 58px; font-size: 17px; border-radius: 20px; background: rgba(234, 88, 12, 0.6); border-color: #fb923c; }
+.tbtn.wide { width: 158px; height: 58px; font-size: 17px; border-radius: 20px; }
+.tbtn.accent { background: rgba(234, 88, 12, 0.6); border-color: #fb923c; }
+.tbtn.accent:active, .tbtn.accent.on { background: rgba(251, 146, 60, 0.85); border-color: #fdba74; }
 .tbtn.mini { height: 38px; padding: 0 12px; font-size: 12px; border-radius: 12px; }
+.tbtn.abs { margin: 0; }
 
 .tricks {
   position: fixed; top: max(52px, calc(env(safe-area-inset-top) + 50px)); left: 50%; transform: translateX(-50%);
@@ -61,17 +71,65 @@ canvas#game {
 }
 .tbtn.trick { height: 36px; padding: 0 11px; font-size: 11px; border-radius: 12px; background: rgba(30, 41, 59, 0.82); }
 
+/* ---------- режим расстановки кнопок ---------- */
+#touch.editing .pad-top, #touch.editing #tricks { display: none !important; }
+#touch.editing .tbtn.movable { outline: 2px dashed #38bdf8; outline-offset: 2px; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); }
+#touch.editing .tbtn.dragging { outline-color: #facc15; background: rgba(250, 204, 21, 0.45); }
+
+#layout-bar {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 55; display: flex; align-items: center; gap: 10px;
+  background: rgba(8, 47, 73, 0.94); border: 1px solid #38bdf8; border-radius: 12px;
+  padding: 6px 8px 6px 12px; color: #e0f2fe; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+#layout-bar button {
+  -webkit-appearance: none; appearance: none; border: 0; background: #16a34a; color: #fff;
+  font-weight: 800; font-size: 12px; border-radius: 9px; padding: 8px 12px; min-height: 34px; touch-action: manipulation;
+}
+
+/* ---------- панель смены управления ---------- */
+#controls-panel {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 12, 0.78);
+}
+.cp-card {
+  width: min(620px, 95vw); max-height: 92vh; overflow-y: auto;
+  background: #0f172a; border: 1px solid #33415a; border-radius: 18px;
+  padding: 12px 14px; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;
+}
+.cp-title { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+.cp-schemes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cp-btn {
+  -webkit-appearance: none; appearance: none;
+  border: 2px solid #33415a; background: #172033; color: #e2e8f0;
+  border-radius: 12px; padding: 7px 8px; font-family: inherit; font-size: 12px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+  touch-action: manipulation; cursor: pointer;
+}
+.cp-btn b { font-size: 12px; }
+.cp-btn span { font-size: 10px; font-weight: 500; color: #94a3b8; line-height: 1.3; }
+.cp-btn.selected { border-color: #38bdf8; background: #0c4a6e; }
+.cp-btn.selected span { color: #bae6fd; }
+.cp-btn.wide { flex-direction: row; justify-content: center; min-height: 42px; }
+#cpMoveBtn { border-style: dashed; border-color: #38bdf8; color: #e0f2fe; }
+.cp-btn.accent { border-color: #4ade80; background: #16a34a; color: #fff; }
+.cp-hint { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+.cp-row { display: flex; gap: 8px; }
+.cp-row .cp-btn { flex: 1; }
+
 /* ---------- верхние служебные кнопки ---------- */
 #top-ui {
   position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
   display: flex; gap: 8px; z-index: 40;
 }
-#installBtn, #fsBtn {
+#ctrlBtn, #installBtn, #fsBtn {
   min-height: 36px; padding: 6px 12px; border-radius: 12px;
   border: 1px solid #38bdf8; background: rgba(8, 47, 73, 0.85); color: #e0f2fe;
   font-size: 12px; font-weight: 700; touch-action: manipulation;
+  cursor: pointer;
 }
-#fsBtn { width: 40px; padding: 0; }
+#fsBtn, #ctrlBtn { width: 40px; padding: 0; }
+#ctrlBtn { font-size: 18px; line-height: 1; border-color: #f59e0b; background: rgba(69, 26, 3, 0.88); color: #fef3c7; }
 
 /* ---------- подсказка о повороте ---------- */
 #rotate-hint {

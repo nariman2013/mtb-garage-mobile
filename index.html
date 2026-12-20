@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -25,20 +25,22 @@
     <button class="mbtn" data-menu="bike-next">БАЙК ▶</button>
     <button class="mbtn" data-menu="map-prev">◀ ТРАССА</button>
     <button class="mbtn" data-menu="map-next">ТРАССА ▶</button>
+    <button class="mbtn" data-menu="controls">⚙ УПРАВЛЕНИЕ</button>
     <button class="mbtn start" data-menu="start">СТАРТ ▶</button>
   </div>
 
   <!-- Сенсорное управление (показывается в заезде и паузе) -->
   <div id="touch" class="ui hidden">
     <div class="pad pad-left">
-      <button class="tbtn jump" data-key="space">ПРЫЖОК</button>
+      <div class="pad-left-top"></div>
       <div class="pad-left-row">
-        <button class="tbtn" data-key="a" aria-label="Влево">◀</button>
-        <button class="tbtn" data-key="d" aria-label="Вправо">▶</button>
+        <button class="tbtn steer movable" data-key="a" aria-label="Влево">◀</button>
+        <button class="tbtn steer movable" data-key="d" aria-label="Вправо">▶</button>
       </div>
     </div>
     <div class="pad pad-right">
-      <button class="tbtn big" data-key="w">ГАЗ</button>
+      <button class="tbtn big movable" data-key="w">ГАЗ</button>
+      <button class="tbtn big accent movable" data-key="space">ПРЫЖОК</button>
     </div>
     <div class="pad pad-top">
       <button class="tbtn mini" id="btnTricks">ТРЮКИ ▾</button>
@@ -64,14 +66,38 @@
     </div>
   </div>
 
+  <!-- Панель смены управления -->
+  <div id="controls-panel" class="hidden">
+    <div class="cp-card">
+      <div class="cp-title">УПРАВЛЕНИЕ</div>
+      <div class="cp-schemes">
+        <button class="cp-btn" data-scheme="std"><b>СТАНДАРТ</b><span>◀ ▶ слева<br>ГАЗ и ПРЫЖОК справа</span></button>
+        <button class="cp-btn" data-scheme="gastop"><b>ГАЗ СВЕРХУ</b><span>ГАЗ над ◀ ▶<br>ПРЫЖОК справа</span></button>
+        <button class="cp-btn" data-scheme="jumptop"><b>ПРЫЖОК СВЕРХУ</b><span>ПРЫЖОК над ◀ ▶<br>ГАЗ справа</span></button>
+      </div>
+      <div class="cp-hint" id="cpHint">Выбери схему или расставь кнопки под себя — настройка сохранится на этом устройстве.</div>
+      <div class="cp-row">
+        <button class="cp-btn wide" id="cpMoveBtn">✥ РАССТАВИТЬ КНОПКИ САМОМУ</button>
+        <button class="cp-btn wide" id="cpResetBtn">СБРОС</button>
+        <button class="cp-btn wide accent" id="cpDoneBtn">ГОТОВО</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Режим расстановки кнопок -->
+  <div id="layout-bar" class="hidden">
+    <span>Перетаскивай кнопки пальцем куда удобно</span><button id="layoutDone">ГОТОВО</button>
+  </div>
+
   <!-- Служебные кнопки поверх всего -->
   <div id="top-ui">
+    <button id="ctrlBtn" title="Смена управления" aria-label="Смена управления">⚙</button>
     <button id="installBtn" class="hidden">📲 Установить</button>
     <button id="fsBtn" class="hidden">⛶</button>
   </div>
 
   <div id="rotate-hint">↻ Поверни телефон горизонтально, чтобы играть</div>
 </div>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
