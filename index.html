@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MTB Garage 2.0 — мобильная</title>
+<meta name="description" content="MTB Garage 2.0 — аркадный маунтинбайк: 10 трасс, трюки, вид от первого лица, больница. Играй с телефона!">
+<meta name="theme-color" content="#0b0e15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MTB Garage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1200" height="700"></canvas>
+
+  <!-- Кнопки меню (показываются только в гараже) -->
+  <div id="menu-ui" class="ui hidden">
+    <button class="mbtn" data-menu="bike-prev">◀ БАЙК</button>
+    <button class="mbtn" data-menu="bike-next">БАЙК ▶</button>
+    <button class="mbtn" data-menu="map-prev">◀ ТРАССА</button>
+    <button class="mbtn" data-menu="map-next">ТРАССА ▶</button>
+    <button class="mbtn start" data-menu="start">СТАРТ ▶</button>
+  </div>
+
+  <!-- Сенсорное управление (показывается в заезде и паузе) -->
+  <div id="touch" class="ui hidden">
+    <div class="pad pad-left">
+      <button class="tbtn" data-key="a" aria-label="Влево">◀</button>
+      <button class="tbtn" data-key="d" aria-label="Вправо">▶</button>
+    </div>
+    <div class="pad pad-right">
+      <button class="tbtn small" data-key="s">ТОРМОЗ</button>
+      <button class="tbtn big" data-key="w">ГАЗ</button>
+      <button class="tbtn big accent" data-key="space">ПРЫЖОК</button>
+    </div>
+    <div class="pad pad-top">
+      <button class="tbtn mini" id="btnTricks">ТРЮКИ ▾</button>
+      <button class="tbtn mini" data-key="p">ПАУЗА</button>
+      <button class="tbtn mini" data-key="t">ВИД</button>
+      <button class="tbtn mini" data-key="esc">ГАРАЖ</button>
+    </div>
+    <div id="tricks" class="tricks hidden">
+      <button class="tbtn trick" data-key="g">360 СПИН</button>
+      <button class="tbtn trick" data-key="x">БАРСПИН</button>
+      <button class="tbtn trick" data-key="q">ТЕЙЛВИП</button>
+      <button class="tbtn trick" data-key="e">СУПЕРМЕН</button>
+      <button class="tbtn trick" data-key="r">НОУ-ХЕНДЕР</button>
+      <button class="tbtn trick" data-key="f">ТЕЙБЛТОП</button>
+      <button class="tbtn trick" data-key="z">КЭН-КЭН</button>
+      <button class="tbtn trick" data-key="b">ИНДИАН-ЭЙР</button>
+      <button class="tbtn trick" data-key="y">ТАК-НОУ-ХЕНДЕР</button>
+      <button class="tbtn trick" data-key="n">НОТИНГ</button>
+      <button class="tbtn trick" data-key="j">СИТ-ГРАБ</button>
+      <button class="tbtn trick" data-key="shift">МАНУАЛ / ГРИНД</button>
+      <button class="tbtn trick" data-key="c">НОУЗ-МАНУАЛ</button>
+      <button class="tbtn trick" data-key="v">РЕЖИМ E-MTB</button>
+    </div>
+  </div>
+
+  <!-- Служебные кнопки поверх всего -->
+  <div id="top-ui">
+    <button id="installBtn" class="hidden">📲 Установить</button>
+    <button id="fsBtn" class="hidden">⛶</button>
+  </div>
+
+  <div id="rotate-hint">↻ Поверни телефон горизонтально, чтобы играть</div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

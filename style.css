@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: #05070c; overflow: hidden;
+  font-family: Arial, "Segoe UI", sans-serif;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+#app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+canvas#game {
+  display: block; background: #181a1f;
+  max-width: 100vw; max-height: 100vh;
+  width: 100vw; height: 56.25vw;       /* 16:9 при желании; ниже JS подгоняет точно */
+  touch-action: none;
+}
+.hidden { display: none !important; }
+
+/* ---------- кнопки меню ---------- */
+#menu-ui {
+  position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 10px;
+  z-index: 20;
+}
+.mbtn {
+  min-height: 48px; padding: 10px 16px; border-radius: 14px;
+  border: 2px solid #33415a; background: rgba(17, 24, 39, 0.88); color: #e2e8f0;
+  font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+  touch-action: none;
+}
+.mbtn:active { background: #33415a; }
+.mbtn.start { background: #16a34a; border-color: #4ade80; color: #fff; }
+
+/* ---------- сенсорное управление ---------- */
+.ui { z-index: 30; }
+.pad { position: fixed; display: flex; gap: 10px; z-index: 30; }
+.pad-left { left: max(10px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+.pad-right { right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); align-items: flex-end; }
+.pad-top { top: max(8px, env(safe-area-inset-top)); right: 50%; transform: translateX(50%); gap: 8px; }
+
+.tbtn {
+  -webkit-appearance: none; appearance: none;
+  border: 2px solid rgba(148, 163, 184, 0.6);
+  background: rgba(15, 23, 42, 0.55); color: #f8fafc;
+  font-weight: 800; font-size: 15px; line-height: 1;
+  border-radius: 999px; padding: 0; touch-action: none;
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+.tbtn:active, .tbtn.on { background: rgba(56, 189, 248, 0.55); border-color: #38bdf8; }
+.pad-left .tbtn { width: 74px; height: 74px; font-size: 26px; }
+.tbtn.big { width: 86px; height: 86px; font-size: 14px; }
+.tbtn.accent { background: rgba(234, 88, 12, 0.6); border-color: #fb923c; }
+.tbtn.small { width: 68px; height: 56px; font-size: 11px; border-radius: 18px; }
+.tbtn.mini { height: 38px; padding: 0 12px; font-size: 12px; border-radius: 12px; }
+
+.tricks {
+  position: fixed; top: max(52px, calc(env(safe-area-inset-top) + 50px)); left: 50%; transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  width: min(760px, 94vw); z-index: 31;
+}
+.tbtn.trick { height: 36px; padding: 0 11px; font-size: 11px; border-radius: 12px; background: rgba(30, 41, 59, 0.82); }
+
+/* ---------- верхние служебные кнопки ---------- */
+#top-ui {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+  display: flex; gap: 8px; z-index: 40;
+}
+#installBtn, #fsBtn {
+  min-height: 36px; padding: 6px 12px; border-radius: 12px;
+  border: 1px solid #38bdf8; background: rgba(8, 47, 73, 0.85); color: #e0f2fe;
+  font-size: 12px; font-weight: 700; touch-action: manipulation;
+}
+#fsBtn { width: 40px; padding: 0; }
+
+/* ---------- подсказка о повороте ---------- */
+#rotate-hint {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: #05070c; color: #e2e8f0; font-size: 20px; font-weight: 700;
+  align-items: center; justify-content: center; text-align: center; padding: 24px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate-hint { display: flex; }
+}
