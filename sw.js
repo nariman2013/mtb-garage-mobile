@@ -1,5 +1,5 @@
 /* MTB Garage 2.0 — service worker: офлайн-кэш для работы без интернета */
-const CACHE_NAME = 'mtb-garage-v1';
+const CACHE_NAME = 'mtb-garage-v2';
 const ASSETS = [
   './',
   './index.html',
