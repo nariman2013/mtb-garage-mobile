@@ -226,14 +226,50 @@ canvas#game {
   position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
   display: flex; gap: 8px; z-index: 40;
 }
-#ctrlBtn, #installBtn, #fsBtn {
+#ctrlBtn, #installBtn, #fsBtn, #cmdBtn {
   min-height: 36px; padding: 6px 12px; border-radius: 12px;
   border: 1px solid #38bdf8; background: rgba(8, 47, 73, 0.85); color: #e0f2fe;
   font-size: 12px; font-weight: 700; touch-action: manipulation;
   cursor: pointer;
 }
-#fsBtn, #ctrlBtn { width: 40px; padding: 0; }
+#fsBtn, #ctrlBtn, #cmdBtn { width: 40px; padding: 0; }
 #ctrlBtn { font-size: 18px; line-height: 1; border-color: #f59e0b; background: rgba(69, 26, 3, 0.88); color: #fef3c7; }
+#cmdBtn { font-family: Consolas, "Courier New", monospace; font-size: 13px; font-weight: 800; letter-spacing: -0.5px; border-color: #a78bfa; background: rgba(46, 16, 101, 0.88); color: #ede9fe; }
+
+/* ---------- панель команд ---------- */
+#cmd-panel {
+  position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 12, 0.78); padding: 12px;
+}
+.cmd-card {
+  width: min(430px, 94vw);
+  background: #0f172a; border: 1px solid #4c1d95; border-radius: 16px;
+  padding: 12px 14px; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+.cmd-head { display: flex; align-items: center; gap: 10px; }
+.cmd-title { flex: 1; font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: #ede9fe; }
+.cmd-hint { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+.cmd-hint b { color: #fbbf24; letter-spacing: 0.5px; }
+.cmd-row { display: flex; gap: 8px; }
+.cmd-input {
+  -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; min-height: 42px;
+  border-radius: 10px; border: 2px solid #4c1d95; background: #0b0f17; color: #f8fafc;
+  font-family: Consolas, "Courier New", monospace; font-size: 15px; font-weight: 700;
+  letter-spacing: 1px; padding: 8px 10px; outline: none; user-select: text; -webkit-user-select: text;
+  touch-action: manipulation;
+}
+.cmd-input:focus { border-color: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25); }
+.cmd-run {
+  -webkit-appearance: none; appearance: none; flex: none; min-height: 42px; padding: 8px 12px;
+  border-radius: 10px; border: 2px solid #a78bfa; background: #5b21b6; color: #f5f3ff;
+  font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+  cursor: pointer; touch-action: manipulation;
+}
+.cmd-run:active { background: #6d28d9; }
+.cmd-result { min-height: 16px; font-size: 11px; font-weight: 700; color: #94a3b8; line-height: 1.35; }
+.cmd-result.ok { color: #4ade80; }
+.cmd-result.err { color: #fca5a5; }
 
 /* ---------- подсказка о повороте ---------- */
 #rotate-hint {

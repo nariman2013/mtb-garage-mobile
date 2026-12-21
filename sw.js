@@ -1,5 +1,5 @@
 /* MTB Garage 2.0 — service worker: свежие файлы из сети, офлайн-фолбэк из кэша */
-const CACHE_NAME = 'mtb-garage-v8';
+const CACHE_NAME = 'mtb-garage-v9';
 const ASSETS = [
   './',
   './index.html',

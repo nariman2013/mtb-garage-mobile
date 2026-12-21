@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app">
@@ -114,6 +114,22 @@
     </div>
   </div>
 
+  <!-- Панель команд (маленькая кнопка «>_» в верхней панели) -->
+  <div id="cmd-panel" class="hidden">
+    <div class="cmd-card">
+      <div class="cmd-head">
+        <div class="cmd-title">ПАНЕЛЬ КОМАНД</div>
+        <button class="mp-close" id="cmdClose" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="cmd-hint">Команда <b>WSDT</b> — открыть все велики. Нажми Enter или «Выполнить».</div>
+      <div class="cmd-row">
+        <input id="cmdInput" class="cmd-input" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введи команду…">
+        <button id="cmdRun" class="cmd-run" type="button">ВЫПОЛНИТЬ</button>
+      </div>
+      <div id="cmdResult" class="cmd-result"></div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden"></div>
 
   <!-- Режим расстановки кнопок -->
@@ -123,6 +139,7 @@
 
   <!-- Служебные кнопки поверх всего -->
   <div id="top-ui">
+    <button id="cmdBtn" title="Панель команд" aria-label="Панель команд">&gt;_</button>
     <button id="ctrlBtn" title="Смена управления" aria-label="Смена управления">⚙</button>
     <button id="installBtn" class="hidden">📲 Установить</button>
     <button id="fsBtn" class="hidden">⛶</button>
@@ -131,6 +148,6 @@
   <div id="rotate-hint">↻ Поверни телефон горизонтально, чтобы играть</div>
 </div>
 <script src="/sdk.js" onerror="window.__yandexSdkLoadFailed=true"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

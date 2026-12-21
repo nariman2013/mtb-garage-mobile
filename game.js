@@ -2491,6 +2491,63 @@ function initOverlayUI() {
   }, 1000);
 }
 
+/* ------------------------------ панель команд ------------------------------ */
+function openCmdPanel() {
+  closeControlsPanel();
+  closeOverlayPanels();
+  const panel = document.getElementById('cmd-panel');
+  if (!panel) return;
+  panel.classList.remove('hidden');
+  setCmdResult('', '');
+  const input = document.getElementById('cmdInput');
+  if (input) { input.value = ''; setTimeout(() => { try { input.focus(); } catch (err) { /* ignore */ } }, 30); }
+}
+function closeCmdPanel() {
+  const panel = document.getElementById('cmd-panel');
+  if (panel) panel.classList.add('hidden');
+}
+function setCmdResult(text, cls) {
+  const el = document.getElementById('cmdResult');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'cmd-result' + (cls ? ' ' + cls : '');
+}
+function runCommand(raw) {
+  const cmd = String(raw || '').replace(/^\s+|\s+$/g, '').toUpperCase();
+  if (!cmd) { setCmdResult('Введи команду. Например: WSDT', 'err'); return false; }
+  if (cmd === 'WSDT') {
+    const before = progress.owned.length;
+    unlockAllBikes();
+    refreshOverlayPanels();
+    syncUI();
+    const msg = 'WSDT: ВСЕ ' + BIKES.length + ' ВЕЛИКОВ ОТКРЫТЫ' + (before < BIKES.length ? ' (+' + (BIKES.length - before) + ')' : ' (УЖЕ БЫЛИ ОТКРЫТЫ)');
+    setCmdResult(msg, 'ok');
+    showToast(msg);
+    return true;
+  }
+  setCmdResult('НЕИЗВЕСТНАЯ КОМАНДА: ' + cmd, 'err');
+  return false;
+}
+function initCmdUI() {
+  const btn = document.getElementById('cmdBtn');
+  const panel = document.getElementById('cmd-panel');
+  const close = document.getElementById('cmdClose');
+  const run = document.getElementById('cmdRun');
+  const input = document.getElementById('cmdInput');
+  if (btn && panel) btn.addEventListener('click', () => {
+    if (panel.classList.contains('hidden')) openCmdPanel(); else closeCmdPanel();
+  });
+  if (close) close.addEventListener('click', closeCmdPanel);
+  if (panel) panel.addEventListener('click', (e) => { if (e.target === panel) closeCmdPanel(); });
+  if (run) run.addEventListener('click', () => runCommand(input ? input.value : ''));
+  if (input) input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); runCommand(input.value); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeCmdPanel(); }
+  });
+  if (input) input.addEventListener('keyup', (e) => e.stopPropagation());
+}
+
 /* ----------------------- раскладка сенсорного управления ----------------------- */
 const CTL_KEY = 'mtb_controls_v1';
 const CTL_SCHEMES = ['std', 'gastop', 'jumptop', 'custom'];
@@ -2788,6 +2845,7 @@ function onKeyUp(name) { keys.delete(name); }
 /* --------------------------- DOM-кнопки и события --------------------------- */
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', (e) => {
+    try { if (e.target && e.target.id === 'cmdInput') return; } catch (err) { /* ignore */ }
     const name = keyFromEvent(e);
     if (!name) return;
     if (['space', 'tab', 'return'].includes(name)) e.preventDefault();
@@ -2844,6 +2902,9 @@ if (typeof window !== 'undefined') {
 
   // смена и настройка управления
   initControlsUI();
+
+  // панель команд
+  initCmdUI();
 
   // полноэкранный режим
   const fsBtn = document.getElementById('fsBtn');
@@ -2985,5 +3046,6 @@ window.MTB = {
   selectBikeIndex, browseBike, tryStartGame, missionTitle, missionProgressText, buildMissions,
   openMissionsPanel, openShopPanel, closeOverlayPanels, renderMissionsPanel, renderShopPanel, showToast,
   isAdminLink, unlockAllBikes, applyAdminLink,
+  openCmdPanel, closeCmdPanel, runCommand,
   initYandexSDK, yandexGameplayStart, yandexGameplayStop, watchRewardAd, pauseForFocus,
 };
