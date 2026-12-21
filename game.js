@@ -204,17 +204,39 @@ function terrainExtreme(t) {
 }
 
 /* ----------------------------- велосипеды --------------------------------- */
+const RANKS = [
+  { code: 'F', name: 'ДУРАЦКИЙ', color: '#94a3b8' },
+  { code: 'E', name: 'СМЕШНОЙ', color: '#a3e635' },
+  { code: 'D', name: 'СЛАБЫЙ', color: '#38bdf8' },
+  { code: 'C', name: 'ТАК СЕБЕ', color: '#60a5fa' },
+  { code: 'B', name: 'ОБЫЧНЫЙ', color: '#22c55e' },
+  { code: 'A', name: 'КРЕПКИЙ', color: '#f59e0b' },
+  { code: 'A+', name: 'КРУТОЙ', color: '#fb923c' },
+  { code: 'S', name: 'ТОП', color: '#f43f5e' },
+  { code: 'SS', name: 'ЛЕГЕНДА', color: '#e879f9' },
+  { code: 'IMBA', name: 'ИМБОВЫЙ', color: '#facc15' },
+];
 const BIKES = [
-  { name: 'Specialized Demo 8', short: 'DEMO 8', type: 'Двухподвес (Downhill / 200 мм)', color: '#e31b23', fork_color: '#111111', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 80.0, wr: 23.5, tire: 3.6, travel: 200, ha: 63, stanchion: '#f59e0b', accel: 0.44, jump: -13.2, spin: 0.022, max_impact: 1.42, max_vy: 26.5, vmax: 21.0, desc: 'Легенда даунхилла: 200 мм хода, двойная корона и длинная база. Прощает большие дропы, но на огромных горах при кривом приземлении подвеску можно пробить.' },
-  { name: 'Specialized P.3', short: 'P.3', type: 'Хардтейл (Dirt Jump / 100 мм)', color: '#f59e0b', fork_color: '#222222', full_sus: false, dual_crown: false, ebike: false, style: 'dj', wb: 73.0, wr: 22.5, tire: 3.2, travel: 100, ha: 69, stanchion: '#cbd5e1', accel: 0.54, jump: -14.6, spin: 0.029, max_impact: 1.05, max_vy: 17.5, vmax: 20.0, desc: '100 мм спереди, жёсткий зад и заниженное седло. Высокий прыжок и быстрые флипы, но жёсткие приземления ломают вилку.' },
-  { name: 'Santa Cruz Nomad', short: 'NOMAD', type: 'Двухподвес (Enduro / 170 мм)', color: '#06b6d4', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.0, wr: 23.2, tire: 3.4, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.49, jump: -13.8, spin: 0.025, max_impact: 1.28, max_vy: 23.5, vmax: 22.0, desc: '170 мм хода, современная длинная геометрия и низкий рулевой стакан. Золотая середина: быстрая, прыгучая и мягкая на дропах.' },
-  { name: 'NS Metropolis', short: 'METROPOLIS', type: 'Хардтейл (Street / Park)', color: '#a855f7', fork_color: '#111111', full_sus: false, dual_crown: false, ebike: false, style: 'street', wb: 72.0, wr: 22.3, tire: 3.1, travel: 80, ha: 70, stanchion: '#b6c2cf', accel: 0.56, jump: -14.8, spin: 0.032, max_impact: 0.98, max_vy: 16.5, vmax: 21.0, desc: 'Городской хардтейл с заниженной посадкой и 80 мм вилкой. Максимальный разгон и безумная крутка, но большие дропы — не его стихия.' },
-  { name: 'Turbo Levo E-MTB', short: 'TURBO LEVO', type: 'Электро-эндуро (E-Bike 700Wh)', color: '#10b981', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: true, style: 'ebike', wb: 79.0, wr: 23.5, tire: 3.6, travel: 160, ha: 65, stanchion: '#eab308', accel: 0.42, jump: -13.2, spin: 0.020, max_impact: 1.36, max_vy: 23.0, vmax: 22.0, desc: 'Режимы ECO / TRAIL / TURBO (клавиша V). Мотор и батарея в раме, зарядка при торможении, 160 мм хода и тяжёлый уверенный ход.' },
-  { name: 'Santa Cruz V10', short: 'V10', type: 'Двухподвес (Downhill / 215 мм)', color: '#facc15', fork_color: '#0f172a', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 81.0, wr: 23.6, tire: 3.8, travel: 215, ha: 62.5, stanchion: '#f59e0b', accel: 0.41, jump: -13.0, spin: 0.020, max_impact: 1.46, max_vy: 28.0, vmax: 22.0, desc: 'Флагманский даунхилльщик: 215 мм хода, двойная корона, самая длинная база и уверенная посадка. Держит гигантские дропы, но требует точного выравнивания в воздухе.' },
-  { name: 'Trek Slash 9.9', short: 'SLASH', type: 'Двухподвес (Enduro / 170 мм)', color: '#ef4444', fork_color: '#111827', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.5, wr: 23.3, tire: 3.5, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.46, jump: -13.7, spin: 0.024, max_impact: 1.35, max_vy: 24.0, vmax: 22.4, desc: 'Эндуро-ракета с 170 мм хода и настройкой под агрессивный спуск. Очень быстрая и стабильная, но на огромных дропах требует аккуратности.' },
-  { name: 'Specialized Stumpjumper EVO', short: 'STUMPY EVO', type: 'Двухподвес (Trail / 150 мм)', color: '#22c55e', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'trail', wb: 76.5, wr: 23.0, tire: 3.4, travel: 150, ha: 65.5, stanchion: '#cbd5e1', accel: 0.50, jump: -14.0, spin: 0.026, max_impact: 1.26, max_vy: 22.0, vmax: 22.0, desc: 'Универсальный трейловый велосипед с 150 мм хода и лёгкой рамой. Отлично балансирует скорость, прыжок и мягкость подвески на любых трассах.' },
-  { name: 'Specialized S-Works Epic', short: 'S-WORKS EPIC', type: 'Двухподвес (XC Race / 100 мм)', color: '#f8fafc', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: false, style: 'xc', wb: 73.0, wr: 23.0, tire: 3.0, travel: 100, ha: 68, stanchion: '#cbd5e1', accel: 0.55, jump: -14.2, spin: 0.028, max_impact: 1.15, max_vy: 20.0, vmax: 23.6, desc: 'Кросс-кантрийный карбоновый снаряд: 100 мм хода, крутой рулевой стакан и самая высокая максималка. Очень лёгкий — на жёстких дропах ломается первым.' },
-  { name: 'Surly Moonlander', short: 'MOONLANDER', type: 'Фэтбайк (Rigid / шины 4.8")', color: '#f97316', fork_color: '#111827', full_sus: false, dual_crown: false, ebike: false, style: 'fat', wb: 79.0, wr: 25.0, tire: 8.0, travel: 0, ha: 68, stanchion: '#94a3b8', accel: 0.45, jump: -13.3, spin: 0.024, max_impact: 1.08, max_vy: 18.5, vmax: 21.2, desc: 'Фэтбайк с шинами 4.8 дюйма: огромные колёса и толстая резина мягко глотают неровности, но жёсткая вилка и рама не любят высоких дропов.' },
+  { id: 'trike', name: 'Детский трёхколёсный «Малыш»', short: 'МАЛЫШ', type: 'Трицикл (детский / 0 мм)', color: '#38bdf8', fork_color: '#f472b6', full_sus: false, dual_crown: false, ebike: false, style: 'trike', wb: 52.0, wr: 13.5, tire: 2.6, travel: 0, ha: 72, stanchion: '#94a3b8', accel: 0.34, jump: -10.5, spin: 0.035, max_impact: 0.55, max_vy: 8.0, vmax: 10.5, rank: 0, price: 0, desc: 'Трёхколёсный малыш с розовыми колёсами: разгон как у черепахи, прыжок с бордюра — уже подвиг, а любой дроп отправляет в больницу. Зато бесплатно и очень смешно!' },
+  { id: 'grandma', name: 'Бабушкин «Ашан-байк»', short: 'АШАН-БАЙК', type: 'Городской хардтейл (корзина / 0 мм)', color: '#65a30d', fork_color: '#57534e', full_sus: false, dual_crown: false, ebike: false, style: 'city', basket: true, wb: 70.0, wr: 22.0, tire: 2.6, travel: 0, ha: 71, stanchion: '#a8a29e', accel: 0.38, jump: -11.8, spin: 0.021, max_impact: 0.65, max_vy: 11.5, vmax: 14.0, rank: 0, price: 0, desc: 'Тяжёлый стальной байк с корзиной для картошки и скрипящей цепью. Едет небыстро, прыгает еле-еле, зато бесплатный и с характером.' },
+  { id: 'folder', name: 'Складной «Чемодан»', short: 'ЧЕМОДАН', type: 'Складной хардтейл (маленькие колёса / 40 мм)', color: '#ec4899', fork_color: '#1f2937', full_sus: false, dual_crown: false, ebike: false, style: 'folder', wb: 58.0, wr: 17.5, tire: 2.6, travel: 40, ha: 71, stanchion: '#cbd5e1', accel: 0.42, jump: -12.2, spin: 0.034, max_impact: 0.78, max_vy: 13.0, vmax: 17.5, rank: 1, price: 120, desc: 'Компактный складник: маленькие колёса быстро крутятся и дают хорошую крутку, но короткая база и слабая вилка прощают мало ошибок.' },
+  { id: 'tandem', name: 'Тандем «Двое на скорости»', short: 'ТАНДЕМ', type: 'Тандем (двухместный / 60 мм)', color: '#f59e0b', fork_color: '#374151', full_sus: false, dual_crown: false, ebike: false, style: 'tandem', wb: 96.0, wr: 21.5, tire: 2.8, travel: 60, ha: 69, stanchion: '#cbd5e1', accel: 0.40, jump: -12.0, spin: 0.018, max_impact: 0.80, max_vy: 14.0, vmax: 19.5, rank: 1, price: 180, desc: 'Огромная база, второй руль и место для пассажира. Медленно разгоняется и неохотно крутится в воздухе, но на прямой держит приличную скорость.' },
+  { id: 'bmx', name: 'BMX «Школьник»', short: 'ШКОЛЬНИК', type: 'BMX (жёсткий / 0 мм)', color: '#ef4444', fork_color: '#111827', full_sus: false, dual_crown: false, ebike: false, style: 'bmx', wb: 64.0, wr: 17.5, tire: 3.0, travel: 0, ha: 72, stanchion: '#94a3b8', accel: 0.50, jump: -14.8, spin: 0.036, max_impact: 0.86, max_vy: 12.5, vmax: 17.0, rank: 2, price: 260, desc: 'Лёгкий школьный BMX: бешеная крутка и высокий прыжок, но жёсткая рама и маленькие колёса не любят больших дропов.' },
+  { id: 'auchan', name: 'Ашан-маунтин «Сосед-Спорт 300»', short: 'СОСЕД-300', type: 'Хардтейл (псевдо-МТБ / 80 мм)', color: '#0ea5e9', fork_color: '#1f2937', full_sus: false, dual_crown: false, ebike: false, style: 'xc', wb: 70.0, wr: 22.0, tire: 3.0, travel: 80, ha: 69, stanchion: '#94a3b8', accel: 0.45, jump: -12.8, spin: 0.023, max_impact: 0.95, max_vy: 14.8, vmax: 18.5, rank: 2, price: 340, desc: 'Дешёвый «горный» велосипед из супермаркета: тяжёлый, скрипучий, с 80 мм вилки. На асфальте ещё ничего, но на серьёзных дропах вилка сдаётся.' },
+  { id: 'metropolis', name: 'NS Metropolis', short: 'METROPOLIS', type: 'Хардтейл (Street / Park)', color: '#a855f7', fork_color: '#111111', full_sus: false, dual_crown: false, ebike: false, style: 'street', wb: 72.0, wr: 22.3, tire: 3.1, travel: 80, ha: 70, stanchion: '#b6c2cf', accel: 0.56, jump: -14.8, spin: 0.032, max_impact: 0.98, max_vy: 16.5, vmax: 21.0, rank: 3, price: 450, desc: 'Городской хардтейл с заниженной посадкой и 80 мм вилкой. Максимальный разгон и безумная крутка, но большие дропы — не его стихия.' },
+  { id: 'p3', name: 'Specialized P.3', short: 'P.3', type: 'Хардтейл (Dirt Jump / 100 мм)', color: '#f59e0b', fork_color: '#222222', full_sus: false, dual_crown: false, ebike: false, style: 'dj', wb: 73.0, wr: 22.5, tire: 3.2, travel: 100, ha: 69, stanchion: '#cbd5e1', accel: 0.54, jump: -14.6, spin: 0.029, max_impact: 1.05, max_vy: 17.5, vmax: 20.0, rank: 3, price: 550, desc: '100 мм спереди, жёсткий зад и заниженное седло. Высокий прыжок и быстрые флипы, но жёсткие приземления ломают вилку.' },
+  { id: 'moonlander', name: 'Surly Moonlander', short: 'MOONLANDER', type: 'Фэтбайк (Rigid / шины 4.8")', color: '#f97316', fork_color: '#111827', full_sus: false, dual_crown: false, ebike: false, style: 'fat', wb: 79.0, wr: 25.0, tire: 8.0, travel: 0, ha: 68, stanchion: '#94a3b8', accel: 0.45, jump: -13.3, spin: 0.024, max_impact: 1.08, max_vy: 18.5, vmax: 21.2, rank: 4, price: 700, desc: 'Фэтбайк с шинами 4.8 дюйма: огромные колёса и толстая резина мягко глотают неровности, но жёсткая вилка и рама не любят высоких дропов.' },
+  { id: 'epic', name: 'Specialized S-Works Epic', short: 'S-WORKS EPIC', type: 'Двухподвес (XC Race / 100 мм)', color: '#f8fafc', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: false, style: 'xc', wb: 73.0, wr: 23.0, tire: 3.0, travel: 100, ha: 68, stanchion: '#cbd5e1', accel: 0.55, jump: -14.2, spin: 0.028, max_impact: 1.15, max_vy: 20.0, vmax: 23.6, rank: 4, price: 850, desc: 'Кросс-кантрийный карбоновый снаряд: 100 мм хода, крутой рулевой стакан и самая высокая максималка. Очень лёгкий — на жёстких дропах ломается первым.' },
+  { id: 'stumpy', name: 'Specialized Stumpjumper EVO', short: 'STUMPY EVO', type: 'Двухподвес (Trail / 150 мм)', color: '#22c55e', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'trail', wb: 76.5, wr: 23.0, tire: 3.4, travel: 150, ha: 65.5, stanchion: '#cbd5e1', accel: 0.50, jump: -14.0, spin: 0.026, max_impact: 1.26, max_vy: 22.0, vmax: 22.0, rank: 5, price: 1200, desc: 'Универсальный трейловый велосипед с 150 мм хода и лёгкой рамой. Отлично балансирует скорость, прыжок и мягкость подвески на любых трассах.' },
+  { id: 'cargo', name: 'Карго-байк «Переезд»', short: 'ПЕРЕЕЗД', type: 'Грузовой хардтейл (короб / 60 мм)', color: '#d97706', fork_color: '#3f3f46', full_sus: false, dual_crown: false, ebike: false, style: 'cargo', wb: 90.0, wr: 22.0, tire: 3.8, travel: 60, ha: 68, stanchion: '#cbd5e1', accel: 0.50, jump: -13.4, spin: 0.016, max_impact: 1.18, max_vy: 21.8, vmax: 21.0, rank: 5, price: 1400, desc: 'Грузовой байк с огромным деревянным коробом на корме. Тяжёлый и неповоротливый, зато толстые шины и крепкая рама неожиданно хорошо держат дропы.' },
+  { id: 'nomad', name: 'Santa Cruz Nomad', short: 'NOMAD', type: 'Двухподвес (Enduro / 170 мм)', color: '#06b6d4', fork_color: '#1e293b', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.0, wr: 23.2, tire: 3.4, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.49, jump: -13.8, spin: 0.025, max_impact: 1.28, max_vy: 23.5, vmax: 22.0, rank: 6, price: 1800, desc: '170 мм хода, современная длинная геометрия и низкий рулевой стакан. Золотая середина: быстрая, прыгучая и мягкая на дропах.' },
+  { id: 'levo', name: 'Turbo Levo E-MTB', short: 'TURBO LEVO', type: 'Электро-эндуро (E-Bike 700Wh)', color: '#10b981', fork_color: '#0f172a', full_sus: true, dual_crown: false, ebike: true, style: 'ebike', wb: 79.0, wr: 23.5, tire: 3.6, travel: 160, ha: 65, stanchion: '#eab308', accel: 0.42, jump: -13.2, spin: 0.020, max_impact: 1.36, max_vy: 23.0, vmax: 22.0, rank: 6, price: 2200, desc: 'Режимы ECO / TRAIL / TURBO (клавиша V). Мотор и батарея в раме, зарядка при торможении, 160 мм хода и тяжёлый уверенный ход.' },
+  { id: 'slash', name: 'Trek Slash 9.9', short: 'SLASH', type: 'Двухподвес (Enduro / 170 мм)', color: '#ef4444', fork_color: '#111827', full_sus: true, dual_crown: false, ebike: false, style: 'enduro', wb: 78.5, wr: 23.3, tire: 3.5, travel: 170, ha: 65, stanchion: '#eab308', accel: 0.46, jump: -13.7, spin: 0.024, max_impact: 1.35, max_vy: 24.0, vmax: 22.4, rank: 7, price: 2800, desc: 'Эндуро-ракета с 170 мм хода и настройкой под агрессивный спуск. Очень быстрая и стабильная, но на огромных дропах требует аккуратности.' },
+  { id: 'demo8', name: 'Specialized Demo 8', short: 'DEMO 8', type: 'Двухподвес (Downhill / 200 мм)', color: '#e31b23', fork_color: '#111111', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 80.0, wr: 23.5, tire: 3.6, travel: 200, ha: 63, stanchion: '#f59e0b', accel: 0.44, jump: -13.2, spin: 0.022, max_impact: 1.42, max_vy: 26.5, vmax: 21.0, rank: 7, price: 3400, desc: 'Легенда даунхилла: 200 мм хода, двойная корона и длинная база. Прощает большие дропы, но на огромных горах при кривом приземлении подвеску можно пробить.' },
+  { id: 'v10', name: 'Santa Cruz V10', short: 'V10', type: 'Двухподвес (Downhill / 215 мм)', color: '#facc15', fork_color: '#0f172a', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 81.0, wr: 23.6, tire: 3.8, travel: 215, ha: 62.5, stanchion: '#f59e0b', accel: 0.41, jump: -13.0, spin: 0.020, max_impact: 1.46, max_vy: 28.0, vmax: 22.0, rank: 8, price: 4500, desc: 'Флагманский даунхилльщик: 215 мм хода, двойная корона, самая длинная база и уверенная посадка. Держит гигантские дропы, но требует точного выравнивания в воздухе.' },
+  { id: 'mastodon', name: 'ДХ-танк «Мастодонт»', short: 'МАСТОДОНТ', type: 'Двухподвес (Downhill / 230 мм)', color: '#7c3aed', fork_color: '#111827', full_sus: true, dual_crown: true, ebike: false, style: 'dh', wb: 83.0, wr: 24.2, tire: 4.0, travel: 230, ha: 62, stanchion: '#f59e0b', accel: 0.44, jump: -13.4, spin: 0.021, max_impact: 1.50, max_vy: 30.0, vmax: 23.0, rank: 8, price: 5200, desc: 'Тяжёлый даунхильный танк: 230 мм хода, широченные шины и бронебойная подвеска. Уверенно переваривает дропы, после которых обычный двухподвес едет в больницу.' },
+  { id: 'photon', name: 'Имба «Фотон-X»', short: 'ФОТОН-X', type: 'Гипер-байк (IMBA / 260 мм)', color: '#22d3ee', fork_color: '#0f172a', full_sus: true, dual_crown: true, ebike: false, style: 'imba', glow: '#22d3ee', wb: 84.5, wr: 24.5, tire: 4.2, travel: 260, ha: 61, stanchion: '#fde047', accel: 0.60, jump: -15.6, spin: 0.033, max_impact: 1.70, max_vy: 34.0, vmax: 28.0, rank: 9, price: 9000, desc: 'Абсолютная имба: 260 мм хода, неоновое свечение и разгон, от которого сносит крышу. Огромный прыжок, безумная крутка и максималка, которой позавидует спорткар.' },
+  { id: 'titan', name: 'Имба «Титан-Разрушитель»', short: 'ТИТАН', type: 'Гипер-байк (IMBA / 280 мм)', color: '#e5e7eb', fork_color: '#0f172a', full_sus: true, dual_crown: true, ebike: false, style: 'imba', glow: '#f97316', wb: 86.0, wr: 25.0, tire: 4.5, travel: 280, ha: 60.5, stanchion: '#fb923c', accel: 0.58, jump: -15.0, spin: 0.028, max_impact: 1.75, max_vy: 36.0, vmax: 27.0, rank: 9, price: 12000, desc: 'Самая дорогая и живучая имба: 280 мм хода, огненное свечение и титановая рама. Прощает почти любые приземления и превращает «Гигантские горы» в детскую площадку.' },
 ];
 const E_MODES = [
   ['ECO', 0.14, 0.03, '#10b981'],
@@ -243,6 +265,382 @@ for (const mm of MAPS) {
     mm.stars = [];
     for (let i = 0; i < 90; i++) mm.stars.push([r() * W, 8 + r() * 232, 0.8 + r() * 1.4]);
   } else mm.stars = null;
+}
+
+/* --------------------- прогресс, монеты, магазин и миссии ------------------ */
+const SAVE_KEY = 'mtb_garage_progress_v1';
+const START_COINS = 150;
+const AD_REWARD = 50;
+const STARTER_BIKES = ['trike', 'grandma'];
+let progress = createDefaultProgress();
+let progressDirty = false, saveTimer = null, lastSaveTime = 0;
+let lastTrackedScore = 0, runDist = 0;
+
+function createDefaultProgress() {
+  return {
+    coins: START_COINS,
+    owned: STARTER_BIKES.slice(),
+    selectedId: STARTER_BIKES[0],
+    missions: { hourly: null, daily: null },
+  };
+}
+function bikeIndexById(id) {
+  for (let i = 0; i < BIKES.length; i++) if (BIKES[i].id === id) return i;
+  return -1;
+}
+function isBikeOwned(i) {
+  const b = BIKES[i];
+  return !!b && progress.owned.indexOf(b.id) >= 0;
+}
+function formatCoins(n) {
+  return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function dayKeyOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function hourKeyOf(d) { return dayKeyOf(d) + '-' + pad2(d.getHours()); }
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+
+const MISSION_UNITS = {
+  score: 'очк.', distance: 'м', tricks: 'шт.', flips: 'шт.', safedist: 'м',
+  topspeed: 'км/ч', air: 'с', landings: 'раз', map: '', maps: 'трасс',
+};
+function missionTitle(m) {
+  const t = m.target;
+  if (m.type === 'score') return 'Заработай ' + formatCoins(t) + ' очков';
+  if (m.type === 'distance') return 'Проедь ' + formatCoins(t) + ' м';
+  if (m.type === 'tricks') return 'Сделай ' + t + ' трюков';
+  if (m.type === 'flips') return 'Сделай ' + t + ' флипов';
+  if (m.type === 'safedist') return 'Проедь ' + formatCoins(t) + ' м без падения';
+  if (m.type === 'topspeed') return 'Разгонись до ' + t + ' км/ч';
+  if (m.type === 'air') return 'Проведи в воздухе ' + t + ' с';
+  if (m.type === 'landings') return 'Успешно приземлись ' + t + ' раз';
+  if (m.type === 'map') {
+    const mm = MAPS[m.param] || MAPS[0];
+    return 'Прокатись по трассе «' + mm.name + '»';
+  }
+  if (m.type === 'maps') return 'Прокатись по ' + t + ' разным трассам';
+  return 'Испытание';
+}
+function missionProgressText(m) {
+  const unit = MISSION_UNITS[m.type] || '';
+  if (m.type === 'air') return m.progress.toFixed(1) + ' / ' + m.target + ' с';
+  const cur = Math.floor(m.progress + 1e-6);
+  return formatCoins(cur) + ' / ' + formatCoins(m.target) + (unit ? ' ' + unit : '');
+}
+
+function buildMissions(period, key) {
+  const r = rng(hashStr(period + ':' + key));
+  const pick = (arr) => arr[Math.floor(r() * arr.length) % arr.length];
+  const list = [];
+  const add = (type, target, reward, param) => {
+    list.push({
+      id: period.charAt(0) + '_' + list.length,
+      type, target, reward, param: param === undefined ? 0 : param, progress: 0, claimed: false,
+    });
+  };
+  if (period === 'hourly') {
+    const s = pick([{ target: 1500, reward: 30 }, { target: 2500, reward: 40 }, { target: 4000, reward: 55 }]);
+    add('score', s.target, s.reward);
+    const d = pick([{ target: 1000, reward: 25 }, { target: 1500, reward: 35 }, { target: 2200, reward: 45 }]);
+    add('distance', d.target, d.reward);
+    const sp = pick(['tricks', 'flips', 'safedist', 'topspeed', 'air', 'landings', 'map']);
+    if (sp === 'tricks') { const v = pick([{ target: 8, reward: 35 }, { target: 12, reward: 45 }, { target: 16, reward: 55 }]); add('tricks', v.target, v.reward); }
+    else if (sp === 'flips') { const v = pick([{ target: 3, reward: 40 }, { target: 5, reward: 50 }, { target: 7, reward: 60 }]); add('flips', v.target, v.reward); }
+    else if (sp === 'safedist') { const v = pick([{ target: 300, reward: 35 }, { target: 450, reward: 45 }, { target: 600, reward: 60 }]); add('safedist', v.target, v.reward); }
+    else if (sp === 'topspeed') { const v = pick([{ target: 45, reward: 30 }, { target: 55, reward: 40 }, { target: 65, reward: 50 }]); add('topspeed', v.target, v.reward); }
+    else if (sp === 'air') { const v = pick([{ target: 4, reward: 35 }, { target: 6, reward: 45 }, { target: 8, reward: 55 }]); add('air', v.target, v.reward); }
+    else if (sp === 'landings') { const v = pick([{ target: 6, reward: 35 }, { target: 10, reward: 45 }, { target: 14, reward: 55 }]); add('landings', v.target, v.reward); }
+    else { const mi = Math.floor(r() * MAPS.length) % MAPS.length; add('map', 1, 40, mi); }
+  } else {
+    const s = pick([{ target: 12000, reward: 150 }, { target: 18000, reward: 200 }, { target: 26000, reward: 250 }]);
+    add('score', s.target, s.reward);
+    const d = pick([{ target: 5000, reward: 140 }, { target: 7500, reward: 180 }, { target: 10000, reward: 230 }]);
+    add('distance', d.target, d.reward);
+    const sp = pick(['flips', 'tricks', 'safedist', 'air']);
+    if (sp === 'flips') { const v = pick([{ target: 10, reward: 180 }, { target: 15, reward: 220 }, { target: 20, reward: 260 }]); add('flips', v.target, v.reward); }
+    else if (sp === 'tricks') { const v = pick([{ target: 30, reward: 160 }, { target: 40, reward: 200 }, { target: 55, reward: 250 }]); add('tricks', v.target, v.reward); }
+    else if (sp === 'safedist') { const v = pick([{ target: 1000, reward: 170 }, { target: 1500, reward: 220 }, { target: 2200, reward: 280 }]); add('safedist', v.target, v.reward); }
+    else { const v = pick([{ target: 15, reward: 150 }, { target: 20, reward: 200 }, { target: 30, reward: 250 }]); add('air', v.target, v.reward); }
+    const va = pick(['maps', 'map', 'topspeed']);
+    if (va === 'maps') { const v = pick([{ target: 3, reward: 120 }, { target: 4, reward: 160 }, { target: 5, reward: 200 }]); add('maps', v.target, v.reward); }
+    else if (va === 'map') { const mi = Math.floor(r() * MAPS.length) % MAPS.length; add('map', 1, 110, mi); }
+    else { const v = pick([{ target: 75, reward: 120 }, { target: 90, reward: 150 }, { target: 100, reward: 180 }]); add('topspeed', v.target, v.reward); }
+  }
+  return { key, missions: list, mapsVisited: [] };
+}
+function sanitizeMissionBlock(period, block, key) {
+  if (!block || block.key !== key || !Array.isArray(block.missions) || !block.missions.length) return buildMissions(period, key);
+  const ok = block.missions.every((m) => m && typeof m.type === 'string' && typeof m.target === 'number' && typeof m.reward === 'number' && m.target > 0);
+  if (!ok) return buildMissions(period, key);
+  if (!Array.isArray(block.mapsVisited)) block.mapsVisited = [];
+  for (let i = 0; i < block.missions.length; i++) {
+    const m = block.missions[i];
+    if (typeof m.progress !== 'number' || !isFinite(m.progress)) m.progress = 0;
+    m.progress = clamp(m.progress, 0, m.target);
+    if (typeof m.param !== 'number' || m.type === 'map' && (m.param < 0 || m.param >= MAPS.length)) m.param = 0;
+    if (typeof m.claimed !== 'boolean') m.claimed = false;
+    if (!m.id) m.id = period.charAt(0) + '_' + i;
+  }
+  return block;
+}
+function ensureMissions() {
+  const now = new Date();
+  const hKey = hourKeyOf(now), dKey = dayKeyOf(now);
+  let changed = false;
+  if (!progress.missions || typeof progress.missions !== 'object') progress.missions = { hourly: null, daily: null };
+  const h = sanitizeMissionBlock('hourly', progress.missions.hourly, hKey);
+  if (h !== progress.missions.hourly) { progress.missions.hourly = h; changed = true; }
+  const d = sanitizeMissionBlock('daily', progress.missions.daily, dKey);
+  if (d !== progress.missions.daily) { progress.missions.daily = d; changed = true; }
+  if (changed) saveProgress();
+  return changed;
+}
+function saveProgress() {
+  progressDirty = false;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  lastSaveTime = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (err) { /* ignore */ }
+}
+function saveProgressSoon() {
+  progressDirty = true;
+  const now = Date.now();
+  if (now - lastSaveTime > 1200) { saveProgress(); return; }
+  if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = null; if (progressDirty) saveProgress(); }, 1400);
+}
+function loadProgress() {
+  progress = createDefaultProgress();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        if (typeof o.coins === 'number' && isFinite(o.coins) && o.coins >= 0) progress.coins = Math.floor(o.coins);
+        if (Array.isArray(o.owned)) {
+          const filtered = o.owned.filter((id) => bikeIndexById(id) >= 0);
+          if (filtered.length) progress.owned = Array.from(new Set(filtered));
+        }
+        if (typeof o.selectedId === 'string' && bikeIndexById(o.selectedId) >= 0) progress.selectedId = o.selectedId;
+        if (o.missions && typeof o.missions === 'object') progress.missions = o.missions;
+      }
+    }
+  } catch (err) { /* ignore */ }
+  for (const b of BIKES) if (b.price === 0 && progress.owned.indexOf(b.id) < 0) progress.owned.push(b.id);
+  if (progress.owned.indexOf(progress.selectedId) < 0) progress.selectedId = progress.owned[0] || STARTER_BIKES[0];
+  ensureMissions();
+  const idx = bikeIndexById(progress.selectedId);
+  if (idx >= 0) selectedBike = idx;
+  saveProgress();
+}
+function bumpMissions(type, amount) {
+  if (!progress || !progress.missions || !(amount > 0)) return;
+  let changed = false;
+  for (const period of ['hourly', 'daily']) {
+    const block = progress.missions[period];
+    if (!block || !Array.isArray(block.missions)) continue;
+    const isMax = (type === 'safedist' || type === 'topspeed');
+    for (const m of block.missions) {
+      if (m.claimed || m.type !== type) continue;
+      const next = Math.min(m.target, isMax ? Math.max(m.progress, amount) : m.progress + amount);
+      if (next > m.progress + 1e-9) { m.progress = next; changed = true; }
+    }
+  }
+  if (changed) saveProgressSoon();
+}
+function markMapVisited(idx) {
+  ensureMissions();
+  let changed = false;
+  for (const period of ['hourly', 'daily']) {
+    const block = progress.missions[period];
+    if (!block) continue;
+    if (!Array.isArray(block.mapsVisited)) block.mapsVisited = [];
+    if (block.mapsVisited.indexOf(idx) < 0) { block.mapsVisited.push(idx); changed = true; }
+    for (const m of block.missions) {
+      if (m.claimed) continue;
+      if (m.type === 'maps') {
+        const np = Math.min(m.target, block.mapsVisited.length);
+        if (np > m.progress) { m.progress = np; changed = true; }
+      } else if (m.type === 'map' && m.param === idx && m.progress < 1) {
+        m.progress = 1; changed = true;
+      }
+    }
+  }
+  if (changed) saveProgressSoon();
+}
+function claimMission(period, idx) {
+  ensureMissions();
+  const block = progress.missions[period];
+  if (!block || !Array.isArray(block.missions)) return false;
+  const m = block.missions[idx];
+  if (!m || m.claimed || m.progress < m.target - 1e-6) return false;
+  m.claimed = true;
+  progress.coins += m.reward;
+  saveProgress();
+  showToast('НАГРАДА: +' + formatCoins(m.reward) + ' МОНЕТ');
+  refreshOverlayPanels();
+  syncUI();
+  return true;
+}
+function findOwnedIndexOrFirst() {
+  return isBikeOwned(selectedBike) ? selectedBike : Math.max(0, bikeIndexById(progress.selectedId));
+}
+function selectBikeIndex(idx) {
+  if (idx < 0 || idx >= BIKES.length || !isBikeOwned(idx)) return false;
+  selectedBike = idx;
+  progress.selectedId = BIKES[idx].id;
+  saveProgressSoon();
+  return true;
+}
+function browseBike(delta) {
+  selectedBike = (selectedBike + delta + BIKES.length) % BIKES.length;
+  if (isBikeOwned(selectedBike)) {
+    progress.selectedId = BIKES[selectedBike].id;
+    saveProgressSoon();
+  }
+}
+function buyBike(idx) {
+  const bike = BIKES[idx];
+  if (!bike) return { ok: false, reason: 'bad' };
+  if (isBikeOwned(idx)) { selectBikeIndex(idx); return { ok: true, already: true }; }
+  if (progress.coins < bike.price) return { ok: false, reason: 'coins', need: bike.price - progress.coins };
+  progress.coins -= bike.price;
+  progress.owned.push(bike.id);
+  progress.selectedId = bike.id;
+  selectedBike = idx;
+  saveProgress();
+  showToast('КУПЛЕНО: ' + bike.name.toUpperCase());
+  refreshOverlayPanels();
+  syncUI();
+  return { ok: true };
+}
+function tryStartGame() {
+  if (!isBikeOwned(selectedBike)) {
+    const res = buyBike(selectedBike);
+    if (!res.ok) {
+      const need = res.need || BIKES[selectedBike].price;
+      showToast('НЕ ХВАТАЕТ ' + formatCoins(need) + ' МОНЕТ', true);
+    }
+    return;
+  }
+  startGame();
+}
+
+/* ------------------------- интеграция Yandex Games SDK ---------------------- */
+let ysdk = null, yandexGameplayActive = false, yandexReadySent = false, autoPausedByPlatform = false;
+
+function initYandexSDK() {
+  if (typeof YaGames === 'undefined' || !YaGames || typeof YaGames.init !== 'function') return;
+  if (window.__yandexSdkStarting) return;
+  window.__yandexSdkStarting = true;
+  YaGames.init()
+    .then((sdk) => {
+      ysdk = sdk;
+      window.ysdk = sdk;
+      try {
+        if (sdk.environment && sdk.environment.i18n && sdk.environment.i18n.lang) {
+          document.documentElement.lang = 'ru';
+        }
+      } catch (err) { /* ignore */ }
+      try {
+        if (typeof sdk.on === 'function') {
+          sdk.on('game_api_pause', () => {
+            if (gameState === 'PLAY') {
+              autoPausedByPlatform = true;
+              gameState = 'PAUSE';
+              keys.clear();
+              syncUI();
+            }
+            yandexGameplayActive = false;
+          });
+          sdk.on('game_api_resume', () => {
+            if (autoPausedByPlatform && gameState === 'PAUSE' && !document.hidden) {
+              autoPausedByPlatform = false;
+              gameState = 'PLAY';
+              keys.clear();
+              syncUI();
+              yandexGameplayActive = true;
+            }
+          });
+        }
+      } catch (err) { /* ignore */ }
+      if (!yandexReadySent && sdk.features && sdk.features.LoadingAPI && typeof sdk.features.LoadingAPI.ready === 'function') {
+        try { sdk.features.LoadingAPI.ready(); yandexReadySent = true; } catch (err) { /* ignore */ }
+      }
+      const adRow = document.getElementById('rewardAdRow');
+      if (adRow && sdk.adv && typeof sdk.adv.showRewardedVideo === 'function') adRow.classList.remove('hidden');
+      if (gameState === 'PLAY' && !document.hidden) yandexGameplayStart();
+    })
+    .catch((err) => {
+      window.__yandexSdkError = String(err);
+    });
+}
+function yandexGameplayStart() {
+  if (!ysdk || yandexGameplayActive) return;
+  try {
+    if (ysdk.features && ysdk.features.GameplayAPI && typeof ysdk.features.GameplayAPI.start === 'function') {
+      ysdk.features.GameplayAPI.start();
+      yandexGameplayActive = true;
+    }
+  } catch (err) { /* ignore */ }
+}
+function yandexGameplayStop() {
+  if (!ysdk || !yandexGameplayActive) return;
+  try {
+    if (ysdk.features && ysdk.features.GameplayAPI && typeof ysdk.features.GameplayAPI.stop === 'function') {
+      ysdk.features.GameplayAPI.stop();
+    }
+  } catch (err) { /* ignore */ }
+  yandexGameplayActive = false;
+}
+function pauseForFocus() {
+  if (editControls) return;
+  if (gameState === 'PLAY') {
+    gameState = 'PAUSE';
+    keys.clear();
+    if (typeof syncUI === 'function') syncUI();
+  }
+}
+function watchRewardAd() {
+  if (!ysdk || !ysdk.adv || typeof ysdk.adv.showRewardedVideo !== 'function') {
+    showToast('РЕКЛАМА ДОСТУПНА ТОЛЬКО НА ЯНДЕКС ИГРАХ', true);
+    return;
+  }
+  let rewarded = false, finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (gameState === 'PLAY') yandexGameplayStart();
+  };
+  try {
+    ysdk.adv.showRewardedVideo({
+      callbacks: {
+        onOpen: () => { yandexGameplayStop(); },
+        onRewarded: () => {
+          rewarded = true;
+          progress.coins += AD_REWARD;
+          saveProgress();
+          updatePanelCoins();
+          if (elMissionsPanel && !elMissionsPanel.classList.contains('hidden')) renderMissionsPanel();
+          syncUI();
+          showToast('БОНУС: +' + AD_REWARD + ' МОНЕТ');
+        },
+        onClose: () => {
+          if (!rewarded) showToast('НАГРАДА НЕ ПОЛУЧЕНА', true);
+          finish();
+        },
+        onError: () => {
+          showToast('РЕКЛАМА ВРЕМЕННО НЕДОСТУПНА', true);
+          finish();
+        },
+      },
+    });
+  } catch (err) {
+    showToast('РЕКЛАМА ВРЕМЕННО НЕДОСТУПНА', true);
+    finish();
+  }
 }
 
 const HOLD_TRICKS = [
@@ -679,7 +1077,7 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
   const dtHeadY = crownY + axisY * (htLen * 0.18);
   const ttSeatX = bbX + (seatX - bbX) * 0.90;
   const ttSeatY = bbY + (seatY - bbY) * 0.90;
-  const postLen = ({ xc: 12, trail: 10, enduro: 8, dh: 4, dj: 1.5, street: 1.5, fat: 8, ebike: 8 }[style] || 8);
+  const postLen = ({ xc: 12, trail: 10, enduro: 8, dh: 4, dj: 1.5, street: 1.5, fat: 8, ebike: 8, trike: 3, city: 10, folder: 4, tandem: 8, bmx: 1.5, cargo: 6, imba: 4 }[style] || 8);
   const sadX = seatX - postLen * 0.38, sadY = seatY - postLen * 0.95;
 
   const col = spec.color;
@@ -714,11 +1112,21 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
       O(cp[0], cp[1], Math.max(1, 2.6 * scale), Math.max(1, 2.6 * scale), '#334155', '#0f172a', Math.max(0.6, 0.7 * scale));
       O(cp[0], cp[1], Math.max(0.7, 1.1 * scale), Math.max(0.7, 1.1 * scale), '#94a3b8');
     }
+    if (spec.glow) {
+      const gr = Math.max(1.4, (wr + 1.8) * scale);
+      O(cp[0], cp[1], gr, gr, null, spec.glow, Math.max(1.6, 2.2 * scale));
+    }
     O(cp[0], cp[1], Math.max(1.5, 2.9 * scale), Math.max(1.5, 2.9 * scale), '#e2e8f0', '#334155', Math.max(0.7, 0.8 * scale));
     O(cp[0], cp[1], Math.max(0.7, 1.1 * scale), Math.max(0.7, 1.1 * scale), '#0f172a');
   }
   wheelLocal(rearX, rearY, true);
   wheelLocal(frontX, frontY, false);
+  if (style === 'trike') {
+    const tw = 8.0;
+    const c = p(rearX - 11, 42 - tw);
+    O(c[0], c[1], Math.max(0.8, tw * scale), Math.max(0.8, tw * scale), '#111827', '#f472b6', Math.max(1, 1.6 * scale));
+    O(c[0], c[1], Math.max(0.4, 1.8 * scale), Math.max(0.4, 1.8 * scale), '#e2e8f0');
+  }
 
   // Задний треугольник и подвеска.
   seg([bbX, bbY], [rearX, rearY], dark, 4.0);
@@ -747,7 +1155,7 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
     circ(b[0], b[1], 1.5, '#0f172a');
   }
   if (spec.full_sus) {
-    if (style === 'dh') {
+    if (style === 'dh' || style === 'imba') {
       const t1 = 0.26, t2 = 0.72;
       const ax = ttSeatX + (ttHeadX - ttSeatX) * t1, ay = ttSeatY + (ttHeadY - ttSeatY) * t1 + 4.8;
       const bx = ttSeatX + (ttHeadX - ttSeatX) * t2, by = ttSeatY + (ttHeadY - ttSeatY) * t2 + 4.8;
@@ -836,6 +1244,41 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
   seg([frontX - 4.3, frontY - 2.6], [frontX - 4.3, frontY + 2.6], '#0f172a', 2.0);
   seg([rearX + 4.0, rearY - 2.4], [rearX + 4.0, rearY + 2.4], '#0f172a', 2.0);
 
+  // Дополнительные детали необычных байков.
+  if (spec.basket) {
+    const bx0 = frontX - 3, bx1 = frontX + 15, by1 = 42 - wr * 2 - 4, by0 = by1 - 12;
+    poly([[bx0, by0], [bx1, by0], [bx1 - 2, by1], [bx0 + 2, by1]], '#d97706', '#78350f', 1.0);
+    for (let k = 1; k < 4; k++) { const xx = bx0 + (bx1 - bx0) * k / 4; seg([xx, by0 + 1], [xx + 0.5, by1 - 1], '#92400e', 0.7); }
+    seg([bx0 + 1, (by0 + by1) / 2], [bx1 - 1, (by0 + by1) / 2], '#92400e', 0.7);
+  }
+  if (style === 'tandem') {
+    const tk = 0.50, m1x = ttSeatX + (ttHeadX - ttSeatX) * tk, m1y = ttSeatY + (ttHeadY - ttSeatY) * tk;
+    seg([m1x, m1y], [m1x - 0.8, m1y - 9], '#111827', 2.4);
+    poly([[m1x - 8, m1y - 10.4], [m1x + 4.5, m1y - 11.2], [m1x + 8, m1y - 9.4], [m1x + 4, m1y - 7.8], [m1x - 6, m1y - 7.2]], '#111827', '#334155', 0.7);
+    const k2 = 0.68, m2x = ttSeatX + (ttHeadX - ttSeatX) * k2, m2y = ttSeatY + (ttHeadY - ttSeatY) * k2;
+    seg([m2x, m2y], [m2x + 1.0, m2y - 10], '#111827', 2.4);
+    seg([m2x - 5.2, m2y - 12.4], [m2x + 6.0, m2y - 10.6], '#0f172a', 2.8);
+  }
+  if (style === 'cargo') {
+    const cw0 = rearX - 12, cw1 = rearX + 30;
+    const cb1 = rearY - wr - 1, cb0 = cb1 - 20;
+    poly([[cw0, cb0], [cw1, cb0], [cw1, cb1], [cw0, cb1]], '#b45309', '#78350f', 1.1);
+    for (let k = 1; k < 4; k++) { const yy = cb0 + (cb1 - cb0) * k / 4; seg([cw0 + 1, yy], [cw1 - 1, yy], '#92400e', 0.7); }
+    seg([cw0 + (cw1 - cw0) * 0.5, cb0], [cw0 + (cw1 - cw0) * 0.5, cb1], '#92400e', 0.8);
+  }
+  if (style === 'folder') {
+    const fx0 = (bbX + dtHeadX) / 2, fy0 = (bbY + dtHeadY) / 2;
+    circ(fx0, fy0, 2.2, '#0f172a', '#cbd5e1', 0.8);
+  }
+  if (spec.glow) {
+    const g1 = spec.glow, g2 = lerpColor(spec.glow, '#ffffff', 0.45);
+    seg([bbX, bbY + 2.2], [dtHeadX, dtHeadY + 2.0], g1, 1.8);
+    seg([ttSeatX, ttSeatY - 1.8], [ttHeadX, ttHeadY - 1.8], g2, 1.4);
+    const flameBack = rearX - 26;
+    poly([[rearX - 4, rearY + 1.5], [flameBack - 10, rearY - 5], [flameBack, rearY + 1.2], [flameBack - 13, rearY + 7]], g1, null, 1);
+    poly([[rearX - 4, rearY + 2.8], [flameBack - 1, rearY - 1.8], [flameBack + 3, rearY + 2.0], [flameBack - 5, rearY + 5.2]], g2, null, 1);
+  }
+
   if (!showRider) return p(bbX, bbY);
 
   // Райдер: посадка зависит от геометрии и стиля велосипеда.
@@ -880,7 +1323,7 @@ function drawBikeModel(sx, sy, angle, spec, fSusp, rSusp, whipScale, squish, sho
 
 /* ------------------------------- состояние -------------------------------- */
 let gameState = 'MENU';
-let selectedBike = 4, mapIdx = 0, firstPerson = false, showHelp = true;
+let selectedBike = 0, mapIdx = 0, firstPerson = false, showHelp = true;
 let score = 0, combo = 1, combo_timer = 0, frameCounter = 0;
 let trickText = '', trickColor = '#ffd700', trickTimer = 0;
 let crashTimer = 0, shake = 0, camYOff = 0, camPitch = 0;
@@ -909,6 +1352,7 @@ function addScore(text, pts, color) {
   score += pts * combo;
   addText(text + '  +' + Math.round(pts * combo), 70, color || '#ffd700');
   combo_timer = COMBO_TIME;
+  bumpMissions('tricks', 1);
 }
 function spawnParticle(x, y, vx, vy, life, color, size, grav) {
   if (particles.length >= 260) return;
@@ -979,8 +1423,11 @@ function teleportToStart(x) {
   resetWeather();
 }
 function startGame() {
+  closeOverlayPanels();
+  autoPausedByPlatform = false;
   gameState = 'PLAY';
-  score = 0; combo = 1; combo_timer = 0;
+  yandexGameplayStart();
+  score = 0; lastTrackedScore = 0; runDist = 0; combo = 1; combo_timer = 0;
   trickText = ''; trickTimer = 0; crashTimer = 0; shake = 0;
   camYOff = 0; camPitch = 0; hospitalTimer = 0;
   keys.clear();
@@ -988,19 +1435,24 @@ function startGame() {
   bike.x = 220; bike.y = getTerrainHeight(220) - RIDE_H - 60; bike.vx = 6;
   particles = []; floaters = [];
   resetWeather();
+  ensureMissions();
+  if (isBikeOwned(selectedBike)) progress.selectedId = BIKES[selectedBike].id;
+  markMapVisited(mapIdx);
+  saveProgressSoon();
   syncUI();
 }
 function doCrash(cause) {
   const b = bike;
   b.vx = 0; b.vy = 0; b.v_angle = 0; b.whipping = false; b.whip_angle = 0; b.bar_timer = 0;
   b.spin_t = -1; b.spin_ang = 0; b.hold_frames = 0; b.hold_name = ''; b.grounded = true;
-  combo = 1; combo_timer = 0; crashTimer = 45; shake = 14;
+  combo = 1; combo_timer = 0; crashTimer = 45; shake = 14; runDist = 0;
   const inj = HOSPITAL_INJURIES[Math.floor(Math.random() * HOSPITAL_INJURIES.length)];
   hospitalTitle = inj[0]; hospitalNote = inj[1];
   hospitalCause = cause || 'Кривое приземление';
   hospitalTimer = HOSPITAL_FRAMES;
   hospitalUntil = nowSec() + HOSPITAL_SECONDS;
   gameState = 'HOSPITAL';
+  yandexGameplayStop();
   syncUI();
   if (typeof keys.clear === 'function') keys.clear();
 }
@@ -1019,8 +1471,11 @@ function respawnAfterHospital() {
   b.bar_timer = 0; b.active_trick = null; b.manual_time = 0; b.grinding = false; b.air_time = 0;
   b.spin_t = -1; b.spin_ang = 0; b.hold_frames = 0; b.hold_name = '';
   combo = 1; combo_timer = 0; camYOff = 0; camPitch = 0; crashTimer = 0; shake = 0;
+  runDist = 0; lastTrackedScore = score;
   keys.clear(); trickTimer = 0; trickText = '';
+  autoPausedByPlatform = false;
   gameState = 'PLAY';
+  yandexGameplayStart();
   addText('ВЫПИСАН ИЗ БОЛЬНИЦЫ! ПОЕХАЛИ!', 75, '#4ade80');
   syncUI();
 }
@@ -1054,7 +1509,7 @@ function updateGame() {
         combo_timer = COMBO_TIME;
         if (b.hold_name !== hk[1]) { b.hold_name = hk[1]; b.hold_frames = 0; }
         b.hold_frames += 1;
-        if (b.hold_frames === 12) addText(hk[4], 45, hk[3]);
+        if (b.hold_frames === 12) { addText(hk[4], 45, hk[3]); bumpMissions('tricks', 1); }
         held = true;
         break;
       }
@@ -1132,10 +1587,12 @@ function updateGame() {
           combo += 1; combo_timer = COMBO_TIME;
         }
         if (b.air_time > 75) { addScore('МЕГА-ДРОП!', 600, '#f97316'); combo += 1; combo_timer = COMBO_TIME; }
+        if (b.air_time > 15) bumpMissions('landings', 1);
         const flips = Math.floor(Math.abs(b.air_rotation) / 5.2);
         if (flips > 0) {
           const fname = b.air_rotation < 0 ? 'БЭКФЛИП' : 'ФРОНТФЛИП';
           addScore(fname + ' x' + flips + '!', flips * 500 + 200, '#facc15');
+          bumpMissions('flips', flips);
           combo += flips; combo_timer = COMBO_TIME;
         }
         if (impact > 9) {
@@ -1182,6 +1639,16 @@ function updateGame() {
   b.f_susp *= 0.82; b.r_susp *= 0.82;
   if (b.f_susp < 0.05) b.f_susp = 0;
   if (b.r_susp < 0.05) b.r_susp = 0;
+
+  if (b.grounded) {
+    const dm = b.vx * 0.0185;
+    runDist += dm;
+    bumpMissions('distance', dm);
+    bumpMissions('safedist', runDist);
+  } else {
+    bumpMissions('air', 1 / 60);
+  }
+  bumpMissions('topspeed', b.vx * 4);
 
   if (combo > 1) {
     combo_timer -= 1;
@@ -1530,8 +1997,9 @@ function drawHud(spec, m) {
     R(W - 170, 70, 150, 8, '#111827', '#374151', 1);
     if (frac > 0) R(W - 170, 70, 150 * frac, 8, '#fb923c');
   }
+  T('МОНЕТЫ: ' + formatCoins(progress.coins), W - 20, 98, '#fbbf24', 13, { align: 'right', bold: true });
   if (spec.ebike) {
-    const mName = E_MODES[b.e_mode][0], mCol = E_MODES[b.e_mode][3], bat = Math.floor(b.battery), y = 100;
+    const mName = E_MODES[b.e_mode][0], mCol = E_MODES[b.e_mode][3], bat = Math.floor(b.battery), y = 118;
     T(mName + '   ' + bat + '%', W - 20, y, mCol, 13, { align: 'right', bold: true });
     R(W - 170, y + 12, 150, 12, '#111827', '#4b5563', 1);
     R(W - 168, y + 14, 146 * bat / 100, 8, bat > 20 ? mCol : '#ef4444');
@@ -1718,53 +2186,68 @@ function drawPause() {
 }
 function drawMenu() {
   const spec = BIKES[selectedBike], m = MAPS[mapIdx];
+  const rk = RANKS[spec.rank] || RANKS[0];
+  const owned = isBikeOwned(selectedBike);
   ctx.clearRect(0, 0, W, H);
   for (let i = 0; i < 10; i++) RC(0, H * i / 10 - 1, W, H * (i + 1) / 10 + 1, lerpColor('#0a0d14', '#182033', i / 9));
-  T('MTB GARAGE 2.0  //  ГАРАЖ И ТРАССЫ', W / 2, 22, '#ffffff', 21, { bold: true });
-  T('A / D — велосипед   •   W / S — трасса   •   ENTER / ПРОБЕЛ — старт   •   на телефоне — кнопки внизу', W / 2, 44, '#94a3b8', 10);
+  T('MTB GARAGE 2.0  //  ГАРАЖ И ТРАССЫ', W / 2, 20, '#ffffff', 20, { bold: true });
+  T('МОНЕТЫ: ' + formatCoins(progress.coins), W - 30, 20, '#fbbf24', 16, { align: 'right', bold: true });
+  T('A / D — велосипед   •   W / S — трасса   •   ENTER / ПРОБЕЛ — старт или покупка   •   на телефоне — кнопки внизу', W / 2, 40, '#94a3b8', 10);
 
-  // Сетка велосипедов 5×2 (всего 10)
+  // Сетка всех 20 велосипедов 5×4: слева сверху «дурацкие», справа снизу «имбовые».
   const cardW = 208, gap = 12, startX = Math.floor((W - (cardW * 5 + gap * 4)) / 2);
-  const cardH = 32, cardGap = 4, bikesTop = 56;
+  const cardH = 24, cardGap = 4, bikesTop = 52;
   for (let i = 0; i < BIKES.length; i++) {
-    const bb = BIKES[i], row = Math.floor(i / 5), col = i % 5;
+    const bb = BIKES[i], rkI = RANKS[bb.rank] || RANKS[0];
+    const row = Math.floor(i / 5), col = i % 5;
     const cx = startX + col * (cardW + gap), cy = bikesTop + row * (cardH + cardGap);
-    const sel = i === selectedBike;
-    RC(cx, cy, cx + cardW, cy + cardH, sel ? '#222a3d' : '#141a29', sel ? bb.color : '#2a3345', sel ? 2 : 1);
-    RC(cx + 1, cy + 1, cx + 4, cy + cardH - 1, bb.color);
-    T(bb.short, cx + cardW / 2 + 2, cy + cardH / 2, sel ? '#ffffff' : '#cbd5e1', 10, { bold: sel });
+    const sel = i === selectedBike, own = isBikeOwned(i);
+    RC(cx, cy, cx + cardW, cy + cardH, sel ? '#222a3d' : (own ? '#141a29' : '#0f1420'), sel ? (bb.glow || bb.color) : '#2a3345', sel ? 2 : 1);
+    RC(cx + 1, cy + 1, cx + 5, cy + cardH - 1, rkI.color);
+    T(bb.short, cx + 11, cy + cardH / 2, sel ? '#ffffff' : (own ? '#cbd5e1' : '#7b879c'), 9, { align: 'left', bold: sel });
+    const rightTxt = own ? rkI.code : formatCoins(bb.price) + ' М';
+    T(rightTxt, cx + cardW - 7, cy + cardH / 2, own ? rkI.color : '#fbbf24', 9, { align: 'right', bold: true });
   }
 
   // Панель выбранного байка и трассы
-  RC(56, 130, W - 56, 510, '#101624', '#26304a', 2);
-  L([92, 424, 434, 424], '#475569', 4);
-  drawBikeModel(263, 340, 0, spec, 0, 0, 1, 1, false, 0, 2.0, 0, null, 0, 2);
-  T('ПРЕВЬЮ  •  ' + spec.name, 263, 448, '#64748b', 9, { bold: true });
+  RC(56, 168, W - 56, 548, '#101624', '#26304a', 2);
+  const pvScale = 1.9 * clamp(80 / Math.max(58, spec.wb), 0.78, 1.45);
+  const pvGround = 414;
+  const pvY = pvGround - 42 * pvScale;
+  L([92, 418, 434, 418], '#475569', 4);
+  drawBikeModel(263, pvY, 0, spec, 0, 0, 1, 1, false, 0, pvScale, 0, null, 0, 2);
+  T('ПРЕВЬЮ  •  ' + spec.name, 263, 438, '#64748b', 9, { bold: true });
+  T('РАНГ: ' + rk.code + ' — ' + rk.name, 263, 462, rk.color, 13, { bold: true });
+  if (owned) T('ВЫБРАН ДЛЯ ЗАЕЗДА', 263, 486, '#4ade80', 11, { bold: true });
+  else T('НЕ КУПЛЕН • ЦЕНА: ' + formatCoins(spec.price) + ' МОНЕТ', 263, 486, '#fbbf24', 11, { bold: true });
 
   const ix = 470, iw = W - 56 - ix - 26;
-  T(spec.name, ix, 158, spec.color, 20, { align: 'left', bold: true });
-  T(spec.type, ix, 182, '#cbd5e1', 11, { align: 'left', bold: true });
-  wrapText(spec.desc, ix, 202, iw, 13, '#94a3b8', 10, false);
+  T(spec.name, ix, 190, spec.color, 19, { align: 'left', bold: true });
+  T(spec.type, ix, 210, '#cbd5e1', 11, { align: 'left', bold: true });
+  T('РАНГ: ' + rk.code + ' — ' + rk.name, ix, 230, rk.color, 12, { align: 'left', bold: true });
+  if (owned) T('КУПЛЕН', W - 82, 230, '#4ade80', 12, { align: 'right', bold: true });
+  else T('ЦЕНА: ' + formatCoins(spec.price) + ' МОНЕТ', W - 82, 230, '#fbbf24', 12, { align: 'right', bold: true });
+  wrapText(spec.desc, ix, 250, iw, 12, '#94a3b8', 10, false);
 
   const maxAcc = spec.ebike ? spec.accel + 0.48 : spec.accel;
   const stats = [
-    ['Подвеска / Ударопрочность', (spec.max_vy || 20) / 28],
+    ['Подвеска / Ударопрочность', (spec.max_vy || 20) / 36],
     ['Разгон / Тяга', maxAcc / 0.90],
-    ['Высота прыжка', Math.abs(spec.jump) / 15.0],
-    ['Скорость крутки', spec.spin / 0.033],
+    ['Высота прыжка', Math.abs(spec.jump) / 16.0],
+    ['Скорость крутки', spec.spin / 0.036],
   ];
   for (let idx = 0; idx < stats.length; idx++) {
-    const sy = 248 + idx * 22;
+    const sy = 302 + idx * 20;
     T(stats[idx][0], ix, sy, '#94a3b8', 10, { align: 'left' });
     RC(ix + 230, sy - 7, ix + 590, sy + 7, '#0b0f17');
     RC(ix + 230, sy - 7, ix + 230 + Math.floor(360 * clamp(stats[idx][1], 0, 1)), sy + 7, spec.color);
   }
 
-  T('ТРАССА ' + (mapIdx + 1) + ' / ' + MAPS.length + ': ' + m.name.toUpperCase(), ix, 350, m.accent, 13, { align: 'left', bold: true });
-  T(m.tag, ix, 370, '#cbd5e1', 9, { align: 'left', bold: true });
-  wrapText(m.desc, ix, 388, iw, 11, '#94a3b8', 9, false);
+  T('ТРАССА ' + (mapIdx + 1) + ' / ' + MAPS.length + ': ' + m.name.toUpperCase(), ix, 392, m.accent, 13, { align: 'left', bold: true });
+  T(m.tag, ix, 410, '#cbd5e1', 9, { align: 'left', bold: true });
+  wrapText(m.desc, ix, 426, iw, 11, '#94a3b8', 9, false);
 
-  const px0 = ix, py0 = 436, pw = iw, ph = 22;
+  const px0 = ix, py0 = 470, pw = iw, ph = 22;
   RC(px0, py0, px0 + pw, py0 + ph, '#0b0f17', '#2a3345', 1);
   const prof = [], hs = [], P0 = m.period;
   for (let k = 0; k <= 80; k++) hs.push(m.terrain(P0 * k / 80));
@@ -1774,29 +2257,196 @@ function drawMenu() {
     prof.push(px0 + 3 + (pw - 6) * k / 80, py0 + 3 + (ph - 6) * (hs[k] - hmin) / span);
   }
   L(prof, m.accent, 2);
+  T('ПРОФИЛЬ ТРАССЫ', px0 + 6, py0 - 8, '#64748b', 8, { align: 'left', bold: true });
 
-  const chipW = 176, chipH = 28, chipGap = 8, chipCols = 6;
+  const chipW = 176, chipH = 26, chipGap = 8, chipCols = 6;
   const sx0 = Math.floor((W - (chipW * chipCols + chipGap * (chipCols - 1))) / 2);
   for (let i = 0; i < MAPS.length; i++) {
     const mm = MAPS[i], row = Math.floor(i / chipCols), col = i % chipCols;
-    const x = sx0 + col * (chipW + chipGap), y = 522 + row * 32, sel = i === mapIdx;
+    const x = sx0 + col * (chipW + chipGap), y = 556 + row * 30, sel = i === mapIdx;
     RC(x, y, x + chipW, y + chipH, sel ? '#22304a' : '#131a29', sel ? mm.accent : '#2a3345', sel ? 2 : 1);
     T((i + 1) + '. ' + mm.name, x + 8, y + chipH / 2, sel ? '#ffffff' : '#94a3b8', 9, { align: 'left', bold: sel });
   }
-  T('T — вид от 1 лица  •  G — 360 спин  •  B / Y / N / J — трюки  •  V / TAB — мотор  •  SHIFT — мануал/гринд  •  P — пауза', W / 2, 604, '#cbd5e1', 9);
-  T('Совет: в воздухе удерживай A или D для флипа и выравнивай байк перед приземлением — за ровный вкат дают бонус и комбо!', W / 2, 626, '#64748b', 9);
-  T('Новое: 5 байков и 2 трассы. На «Гигантских горах» даже двухподвес ломается при кривом приземлении — приземляйся ровно!', W / 2, 648, '#f97316', 9);
+  T('Стрелки / W A S D — выбор   •   ENTER / ПРОБЕЛ — старт или покупка   •   T — вид   •   P — пауза   •   M — гараж', W / 2, 632, '#cbd5e1', 9);
+  T('20 байков от «Дурацких» до «Имбовых»! Собирай награды в «МИССИЯХ» и покупай велики в «МАГАЗИНЕ».', W / 2, 652, '#fbbf24', 9);
 }
 
 /* -------------------------- ввод: клавиатура и тач -------------------------- */
 const elMenu = document.getElementById('menu-ui');
 const elTouch = document.getElementById('touch');
 const elTricks = document.getElementById('tricks');
+const elStartBtn = document.getElementById('startBtn');
+const elMissionsPanel = document.getElementById('missions-panel');
+const elShopPanel = document.getElementById('shop-panel');
+const elMissionsBody = document.getElementById('missionsBody');
+const elShopBody = document.getElementById('shopBody');
+const elMissionsCoins = document.getElementById('missionsCoins');
+const elShopCoins = document.getElementById('shopCoins');
+const elToast = document.getElementById('toast');
+let toastTimer = null;
 
+function updateStartButton() {
+  if (!elStartBtn) return;
+  const owned = isBikeOwned(selectedBike);
+  elStartBtn.classList.toggle('buy', !owned);
+  elStartBtn.textContent = owned ? 'СТАРТ ▶' : 'КУПИТЬ: ' + formatCoins(BIKES[selectedBike].price);
+}
+function updatePanelCoins() {
+  if (elMissionsCoins) elMissionsCoins.textContent = 'МОНЕТЫ: ' + formatCoins(progress.coins);
+  if (elShopCoins) elShopCoins.textContent = 'МОНЕТЫ: ' + formatCoins(progress.coins);
+}
 function syncUI() {
   if (elMenu) elMenu.classList.toggle('hidden', gameState !== 'MENU' || editControls);
   if (elTouch) elTouch.classList.toggle('hidden', !(editControls || (gameState !== 'MENU' && gameState !== 'HOSPITAL')));
   if (elTricks && (editControls || (gameState !== 'PLAY' && gameState !== 'PAUSE'))) elTricks.classList.add('hidden');
+  updateStartButton();
+  updatePanelCoins();
+}
+
+function showToast(text, isError) {
+  if (!elToast) return;
+  elToast.textContent = text;
+  elToast.classList.remove('hidden');
+  elToast.classList.toggle('error', !!isError);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { elToast.classList.add('hidden'); toastTimer = null; }, 2400);
+}
+function fmtCountdown(ms, withHours) {
+  if (ms < 0) ms = 0;
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  if (withHours || h > 0) return h + ':' + pad2(m) + ':' + pad2(s);
+  return pad2(m) + ':' + pad2(s);
+}
+function periodRemaining() {
+  const now = new Date();
+  const nextH = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 0, 0);
+  const nextD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  return { hourly: Math.max(0, nextH.getTime() - now.getTime()), daily: Math.max(0, nextD.getTime() - now.getTime()) };
+}
+function missionItemHtml(period, m, idx) {
+  const done = m.progress >= m.target - 1e-6;
+  const pct = clamp(m.progress / m.target * 100, 0, 100);
+  const cls = m.claimed ? ' claimed' : (done ? ' done' : '');
+  const btnTxt = m.claimed ? 'ПОЛУЧЕНО' : done ? 'ПОЛУЧИТЬ' : 'В ПРОЦЕССЕ';
+  const ready = (!m.claimed && done) ? ' ready' : '';
+  const dis = (m.claimed || !done) ? ' disabled' : '';
+  return '<div class="ms-item' + cls + '">' +
+    '<div class="ms-info"><div class="ms-name">' + missionTitle(m) + '</div>' +
+    '<div class="ms-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+    '<div class="ms-meta"><span>' + missionProgressText(m) + '</span><span class="ms-reward">НАГРАДА: ' + formatCoins(m.reward) + ' МОНЕТ</span></div></div>' +
+    '<button class="ms-claim' + ready + '" data-period="' + period + '" data-idx="' + idx + '"' + dis + '>' + btnTxt + '</button></div>';
+}
+function renderMissionsPanel() {
+  ensureMissions();
+  updatePanelCoins();
+  if (!elMissionsBody) return;
+  const rem = periodRemaining();
+  const blocks = [
+    { key: 'hourly', title: 'ЕЖЕЧАСНЫЕ МИССИИ', until: fmtCountdown(rem.hourly, false) },
+    { key: 'daily', title: 'ЕЖЕДНЕВНЫЕ МИССИИ', until: fmtCountdown(rem.daily, true) },
+  ];
+  let html = '';
+  for (const b of blocks) {
+    const block = progress.missions[b.key];
+    if (!block) continue;
+    html += '<div class="ms-section"><div class="ms-section-head"><span>' + b.title + '</span><span class="ms-timer" data-period="' + b.key + '">СБРОС ЧЕРЕЗ ' + b.until + '</span></div>';
+    for (let i = 0; i < block.missions.length; i++) html += missionItemHtml(b.key, block.missions[i], i);
+    html += '</div>';
+  }
+  elMissionsBody.innerHTML = html;
+}
+function updateMissionTimers() {
+  if (!elMissionsPanel || elMissionsPanel.classList.contains('hidden')) return;
+  const rem = periodRemaining();
+  elMissionsPanel.querySelectorAll('.ms-timer[data-period]').forEach((el) => {
+    const p = el.dataset.period;
+    const ms = p === 'hourly' ? rem.hourly : rem.daily;
+    el.textContent = 'СБРОС ЧЕРЕЗ ' + fmtCountdown(ms, p === 'daily');
+  });
+  updatePanelCoins();
+}
+function renderShopPanel() {
+  updatePanelCoins();
+  if (!elShopBody) return;
+  let html = '';
+  for (let i = 0; i < BIKES.length; i++) {
+    const b = BIKES[i], rk = RANKS[b.rank] || RANKS[0], own = isBikeOwned(i), sel = i === selectedBike;
+    const cls = (own ? ' owned' : ' locked') + (sel ? ' selected' : '');
+    const btnCls = own ? (sel ? 'select current' : 'select') : 'buy';
+    const btnTxt = own ? (sel ? 'ВЫБРАН' : 'ВЫБРАТЬ') : 'КУПИТЬ';
+    const disabled = (own && sel) ? ' disabled' : '';
+    html += '<div class="shop-item' + cls + '" style="--rk:' + rk.color + '">' +
+      '<div class="shop-rank">' + rk.code + '</div>' +
+      '<div class="shop-info"><div class="shop-name">' + b.name + (sel ? '<span class="shop-selected">ВЫБРАН</span>' : '') + '</div>' +
+      '<div class="shop-type">' + rk.name + ' • ' + b.type + '</div></div>' +
+      '<div class="shop-price">' + (own ? 'КУПЛЕН' : formatCoins(b.price) + ' МОНЕТ') + '</div>' +
+      '<button class="shop-btn ' + btnCls + '" data-shop="' + i + '"' + disabled + '>' + btnTxt + '</button></div>';
+  }
+  elShopBody.innerHTML = html;
+}
+function closeOverlayPanels(except) {
+  if (except !== 'missions' && elMissionsPanel) elMissionsPanel.classList.add('hidden');
+  if (except !== 'shop' && elShopPanel) elShopPanel.classList.add('hidden');
+}
+function openMissionsPanel() {
+  closeControlsPanel();
+  closeOverlayPanels('missions');
+  renderMissionsPanel();
+  if (elMissionsPanel) elMissionsPanel.classList.remove('hidden');
+}
+function openShopPanel() {
+  closeControlsPanel();
+  closeOverlayPanels('shop');
+  renderShopPanel();
+  if (elShopPanel) elShopPanel.classList.remove('hidden');
+}
+function refreshOverlayPanels() {
+  if (elMissionsPanel && !elMissionsPanel.classList.contains('hidden')) renderMissionsPanel();
+  if (elShopPanel && !elShopPanel.classList.contains('hidden')) renderShopPanel();
+  updatePanelCoins();
+}
+function initOverlayUI() {
+  const mc = document.getElementById('missionsClose');
+  if (mc) mc.addEventListener('click', () => closeOverlayPanels());
+  const sc = document.getElementById('shopClose');
+  if (sc) sc.addEventListener('click', () => closeOverlayPanels());
+  const adBtn = document.getElementById('rewardAdBtn');
+  if (adBtn) adBtn.addEventListener('click', watchRewardAd);
+  if (elMissionsPanel) elMissionsPanel.addEventListener('click', (e) => { if (e.target === elMissionsPanel) closeOverlayPanels(); });
+  if (elShopPanel) elShopPanel.addEventListener('click', (e) => { if (e.target === elShopPanel) closeOverlayPanels(); });
+  if (elMissionsBody) {
+    elMissionsBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ms-claim.ready');
+      if (!btn) return;
+      e.preventDefault();
+      claimMission(btn.dataset.period, parseInt(btn.dataset.idx, 10));
+    });
+  }
+  if (elShopBody) {
+    elShopBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-shop]');
+      if (!btn || btn.disabled) return;
+      e.preventDefault();
+      const idx = parseInt(btn.dataset.shop, 10);
+      if (isBikeOwned(idx)) {
+        if (selectBikeIndex(idx)) { renderShopPanel(); syncUI(); }
+      } else {
+        const res = buyBike(idx);
+        if (!res.ok && res.reason === 'coins') showToast('НЕ ХВАТАЕТ ' + formatCoins(res.need) + ' МОНЕТ', true);
+        renderShopPanel();
+      }
+    });
+  }
+  window.addEventListener('beforeunload', () => { if (progressDirty) saveProgress(); });
+  setInterval(() => {
+    const changed = ensureMissions();
+    if (elMissionsPanel && !elMissionsPanel.classList.contains('hidden')) {
+      if (changed) renderMissionsPanel(); else updateMissionTimers();
+    }
+    if (elShopPanel && !elShopPanel.classList.contains('hidden')) updatePanelCoins();
+    updateStartButton();
+  }, 1000);
 }
 
 /* ----------------------- раскладка сенсорного управления ----------------------- */
@@ -1912,7 +2562,7 @@ function refreshControlsPanel() {
 
 function openControlsPanel() {
   if (editControls) return;
-  if (gameState === 'PLAY') { gameState = 'PAUSE'; keys.clear(); syncUI(); }
+  if (gameState === 'PLAY') { gameState = 'PAUSE'; keys.clear(); yandexGameplayStop(); syncUI(); }
   const panel = document.getElementById('controls-panel');
   if (panel) panel.classList.remove('hidden');
   refreshControlsPanel();
@@ -2041,29 +2691,30 @@ function onKeyDown(name) {
   if (!name) return;
   keys.add(name);
   if (gameState === 'MENU') {
-    if (name === 'a') selectedBike = (selectedBike - 1 + BIKES.length) % BIKES.length;
-    else if (name === 'd') selectedBike = (selectedBike + 1) % BIKES.length;
+    if (name === 'a') browseBike(-1);
+    else if (name === 'd') browseBike(1);
     else if (name === 'w') mapIdx = (mapIdx - 1 + MAPS.length) % MAPS.length;
     else if (name === 's') mapIdx = (mapIdx + 1) % MAPS.length;
     else if (/^[0-9]$/.test(name)) mapIdx = (parseInt(name, 10) - 1 + MAPS.length) % MAPS.length;
-    else if (name === 'return' || name === 'space') { startGame(); return; }
+    else if (name === 'esc') { closeOverlayPanels(); return; }
+    else if (name === 'return' || name === 'space') { tryStartGame(); return; }
     syncUI();
     return;
   }
   if (gameState === 'PAUSE') {
-    if (['p', 'esc', 'return', 'space'].includes(name)) { gameState = 'PLAY'; keys.clear(); syncUI(); }
-    else if (name === 'm') { gameState = 'MENU'; keys.clear(); syncUI(); }
+    if (['p', 'esc', 'return', 'space'].includes(name)) { autoPausedByPlatform = false; gameState = 'PLAY'; keys.clear(); yandexGameplayStart(); syncUI(); }
+    else if (name === 'm') { autoPausedByPlatform = false; gameState = 'MENU'; keys.clear(); yandexGameplayStop(); syncUI(); }
     else if (name === 't') firstPerson = !firstPerson;
     return;
   }
   if (gameState === 'HOSPITAL') {
     keys.clear();
-    if (name === 'm' || name === 'esc') { gameState = 'MENU'; syncUI(); }
+    if (name === 'm' || name === 'esc') { gameState = 'MENU'; yandexGameplayStop(); syncUI(); }
     return;
   }
   // PLAY
-  if (name === 'm' || name === 'esc') { gameState = 'MENU'; keys.clear(); syncUI(); return; }
-  if (name === 'p') { gameState = 'PAUSE'; keys.clear(); syncUI(); return; }
+  if (name === 'm' || name === 'esc') { gameState = 'MENU'; keys.clear(); yandexGameplayStop(); syncUI(); return; }
+  if (name === 'p') { gameState = 'PAUSE'; keys.clear(); yandexGameplayStop(); syncUI(); return; }
   if (name === 't') { firstPerson = !firstPerson; addText(firstPerson ? 'ВИД ОТ ПЕРВОГО ЛИЦА' : 'ВИД СБОКУ', 45, '#e2e8f0'); return; }
   if (name === 'h') { showHelp = !showHelp; return; }
   const spec = BIKES[selectedBike];
@@ -2102,7 +2753,8 @@ if (typeof window !== 'undefined') {
     onKeyDown(name);
   });
   window.addEventListener('keyup', (e) => { const name = keyFromEvent(e); if (name) onKeyUp(name); });
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); if (!ysdk) pauseForFocus(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !ysdk) { keys.clear(); pauseForFocus(); } });
 
   document.querySelectorAll('.tbtn[data-key]').forEach((btn) => {
     const k = btn.dataset.key;
@@ -2132,12 +2784,14 @@ if (typeof window !== 'undefined') {
       if (!btn) return;
       e.preventDefault();
       const act = btn.dataset.menu;
-      if (act === 'bike-prev') selectedBike = (selectedBike - 1 + BIKES.length) % BIKES.length;
-      else if (act === 'bike-next') selectedBike = (selectedBike + 1) % BIKES.length;
+      if (act === 'bike-prev') browseBike(-1);
+      else if (act === 'bike-next') browseBike(1);
       else if (act === 'map-prev') mapIdx = (mapIdx - 1 + MAPS.length) % MAPS.length;
       else if (act === 'map-next') mapIdx = (mapIdx + 1) % MAPS.length;
+      else if (act === 'missions') { openMissionsPanel(); return; }
+      else if (act === 'shop') { openShopPanel(); return; }
       else if (act === 'controls') { openControlsPanel(); return; }
-      else if (act === 'start') { startGame(); return; }
+      else if (act === 'start') { tryStartGame(); return; }
       syncUI();
     });
   }
@@ -2180,7 +2834,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => { if (installBtn) installBtn.classList.add('hidden'); });
 
   // Service Worker для офлайн-работы (сеть в приоритете, автообновление)
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && window.self === window.top && typeof YaGames === 'undefined') {
     const hadController = !!navigator.serviceWorker.controller;
     let reloadedBySw = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -2220,9 +2874,15 @@ function render() {
 }
 function tick() {
   frameCounter += 1;
+  if (frameCounter % 60 === 0) ensureMissions();
   if (gameState === 'MENU' || gameState === 'PAUSE') return;
   if (gameState === 'HOSPITAL') { tickHospital(); return; }
   updateGame();
+  if (score < lastTrackedScore) lastTrackedScore = score;
+  else if (score > lastTrackedScore) {
+    bumpMissions('score', score - lastTrackedScore);
+    lastTrackedScore = score;
+  }
 }
 
 let __lastTs = 0, __acc = 0;
@@ -2241,10 +2901,13 @@ function loop(ts) {
 
 /* ------------------------------ старт и API -------------------------------- */
 if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
+  loadProgress();
   loadControls();
   applyLayout();
+  initOverlayUI();
   syncUI();
   drawMenu();
+  initYandexSDK();
   requestAnimationFrame(loop);
 }
 
@@ -2261,8 +2924,18 @@ window.MTB = {
   get hospitalTimer() { return hospitalTimer; },
   get frameCounter() { return frameCounter; },
   get trickText() { return trickText; },
-  keys, MAPS, BIKES, HOLD_TRICKS, HOSPITAL_INJURIES, HOSPITAL_FRAMES, HOSPITAL_SECONDS, HAND_POSE,
+  get progress() { return progress; },
+  get missions() { return progress.missions; },
+  get runDist() { return runDist; },
+  get ysdk() { return ysdk; },
+  get yandexGameplayActive() { return yandexGameplayActive; },
+  get yandexReadySent() { return yandexReadySent; },
+  keys, MAPS, BIKES, RANKS, HOLD_TRICKS, HOSPITAL_INJURIES, HOSPITAL_FRAMES, HOSPITAL_SECONDS, HAND_POSE, SAVE_KEY, START_COINS, AD_REWARD,
   onKeyDown, onKeyUp, tick, render, updateGame, startGame, doCrash, tickHospital, respawnAfterHospital,
   drawMenu, drawGameSide, drawGameFirst, drawHospital, drawPause, drawHud, drawBikeModel, drawCockpit,
   getTerrainHeight, teleportToStart, syncUI,
+  loadProgress, saveProgress, ensureMissions, bumpMissions, markMapVisited, claimMission, buyBike,
+  selectBikeIndex, browseBike, tryStartGame, missionTitle, missionProgressText, buildMissions,
+  openMissionsPanel, openShopPanel, closeOverlayPanels, renderMissionsPanel, renderShopPanel, showToast,
+  initYandexSDK, yandexGameplayStart, yandexGameplayStop, watchRewardAd, pauseForFocus,
 };

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MTB Garage 2.0 — мобильная</title>
-<meta name="description" content="MTB Garage 2.0 — аркадный маунтинбайк: 12 трасс, 10 велосипедов с реалистичной геометрией, трюки, вид от первого лица, больница. Играй с телефона!">
+<title>MTB Garage 2.0</title>
+<meta name="description" content="MTB Garage 2.0 — аркадный маунтинбайк: 12 трасс, 20 велосипедов от дурацких до имбовых, ежечасные и ежедневные миссии, монеты и магазин великов. Играй с телефона!">
 <meta name="theme-color" content="#0b0e15">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app">
@@ -25,8 +25,10 @@
     <button class="mbtn" data-menu="bike-next">БАЙК ▶</button>
     <button class="mbtn" data-menu="map-prev">◀ ТРАССА</button>
     <button class="mbtn" data-menu="map-next">ТРАССА ▶</button>
+    <button class="mbtn missions" data-menu="missions">МИССИИ</button>
+    <button class="mbtn shop" data-menu="shop">МАГАЗИН</button>
     <button class="mbtn" data-menu="controls">⚙ УПРАВЛЕНИЕ</button>
-    <button class="mbtn start" data-menu="start">СТАРТ ▶</button>
+    <button class="mbtn start" id="startBtn" data-menu="start">СТАРТ ▶</button>
   </div>
 
   <!-- Сенсорное управление (показывается в заезде и паузе) -->
@@ -84,6 +86,36 @@
     </div>
   </div>
 
+  <!-- Панель миссий -->
+  <div id="missions-panel" class="overlay-panel hidden">
+    <div class="mp-card">
+      <div class="mp-head">
+        <div class="mp-title">МИССИИ</div>
+        <div class="mp-coins" id="missionsCoins">МОНЕТЫ: 0</div>
+        <button class="mp-close" id="missionsClose" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="mp-ad-row hidden" id="rewardAdRow">
+        <button class="mp-ad-btn" id="rewardAdBtn">СМОТРЕТЬ РЕКЛАМУ ЗА БОНУС: +50 МОНЕТ</button>
+      </div>
+      <div id="missionsBody" class="mp-body"></div>
+    </div>
+  </div>
+
+  <!-- Панель магазина великов -->
+  <div id="shop-panel" class="overlay-panel hidden">
+    <div class="mp-card">
+      <div class="mp-head">
+        <div class="mp-title">МАГАЗИН ВЕЛИКОВ</div>
+        <div class="mp-coins" id="shopCoins">МОНЕТЫ: 0</div>
+        <button class="mp-close" id="shopClose" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="mp-hint">От дурацких — к имбовым! Зарабатывай монеты в ежечасных и ежедневных миссиях и покупай новые велики.</div>
+      <div id="shopBody" class="mp-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
   <!-- Режим расстановки кнопок -->
   <div id="layout-bar" class="hidden">
     <span>Перетаскивай кнопки пальцем куда удобно</span><button id="layoutDone">ГОТОВО</button>
@@ -98,6 +130,7 @@
 
   <div id="rotate-hint">↻ Поверни телефон горизонтально, чтобы играть</div>
 </div>
-<script src="game.js?v=6"></script>
+<script src="/sdk.js" onerror="window.__yandexSdkLoadFailed=true"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

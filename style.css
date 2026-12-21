@@ -117,6 +117,110 @@ canvas#game {
 .cp-row { display: flex; gap: 8px; }
 .cp-row .cp-btn { flex: 1; }
 
+/* ---------- кнопки меню: миссии, магазин, покупка ---------- */
+.mbtn.missions { border-color: #38bdf8; color: #e0f2fe; }
+.mbtn.shop { border-color: #facc15; color: #fef9c3; }
+.mbtn.start.buy { background: #b45309; border-color: #fbbf24; color: #fff; }
+
+/* ---------- оверлеи: миссии и магазин ---------- */
+.overlay-panel {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 7, 12, 0.82); padding: 10px;
+}
+.mp-card {
+  width: min(820px, 96vw); max-height: 94vh;
+  background: #0f172a; border: 1px solid #33415a; border-radius: 18px;
+  padding: 12px 14px; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.mp-head { display: flex; align-items: center; gap: 10px; }
+.mp-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; flex: 1; }
+.mp-coins { font-size: 13px; font-weight: 800; color: #fbbf24; white-space: nowrap; }
+.mp-close {
+  -webkit-appearance: none; appearance: none; width: 36px; height: 36px; border-radius: 10px;
+  border: 2px solid #33415a; background: #172033; color: #e2e8f0; font-size: 16px; font-weight: 800;
+  cursor: pointer; touch-action: manipulation; flex: none;
+}
+.mp-hint { font-size: 11px; color: #94a3b8; line-height: 1.4; }
+.mp-ad-row { display: flex; justify-content: center; }
+.mp-ad-btn {
+  -webkit-appearance: none; appearance: none; width: 100%; min-height: 40px; padding: 8px 12px;
+  border-radius: 12px; border: 2px solid #fbbf24; background: #78350f; color: #fef3c7;
+  font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.3px;
+  cursor: pointer; touch-action: manipulation;
+}
+.mp-ad-btn:active { background: #92400e; }
+.mp-body {
+  display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0;
+  padding-right: 4px; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+}
+.ms-section { display: flex; flex-direction: column; gap: 6px; }
+.ms-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.4px; color: #bae6fd; }
+.ms-timer { font-size: 11px; font-weight: 700; color: #fbbf24; white-space: nowrap; }
+.ms-item {
+  display: flex; align-items: center; gap: 10px;
+  background: #131c30; border: 1px solid #2a3345; border-radius: 12px; padding: 8px 10px;
+}
+.ms-item.done { border-color: #4ade80; background: #12251f; }
+.ms-item.claimed { opacity: 0.58; }
+.ms-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ms-name { font-size: 12px; font-weight: 700; color: #f1f5f9; }
+.ms-bar { height: 7px; border-radius: 999px; background: #0b0f17; overflow: hidden; }
+.ms-bar i { display: block; height: 100%; border-radius: 999px; background: #38bdf8; }
+.ms-item.done .ms-bar i { background: #4ade80; }
+.ms-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: #94a3b8; }
+.ms-reward { color: #fbbf24; font-weight: 700; white-space: nowrap; }
+.ms-claim {
+  -webkit-appearance: none; appearance: none; flex: none; min-width: 104px; min-height: 38px; padding: 6px 10px;
+  border-radius: 10px; border: 2px solid #33415a; background: #172033; color: #64748b;
+  font-family: inherit; font-size: 11px; font-weight: 800; cursor: default; touch-action: manipulation;
+}
+.ms-claim.ready { border-color: #4ade80; background: #16a34a; color: #fff; cursor: pointer; }
+.ms-claim.ready:active { background: #22c55e; }
+.shop-item {
+  display: flex; align-items: center; gap: 9px;
+  background: #131c30; border: 1px solid #2a3345; border-left: 5px solid var(--rk, #33415a);
+  border-radius: 12px; padding: 7px 9px;
+}
+.shop-item.selected { background: #1a2740; border-color: #38bdf8; border-left-color: var(--rk, #38bdf8); }
+.shop-rank {
+  flex: none; width: 48px; text-align: center; font-size: 11px; font-weight: 800;
+  color: var(--rk, #e2e8f0); background: #0b0f17; border: 1px solid #2a3345; border-radius: 8px; padding: 5px 2px;
+}
+.shop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.shop-name { font-size: 12px; font-weight: 800; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-selected { display: inline-block; margin-left: 6px; font-size: 9px; color: #4ade80; font-weight: 800; }
+.shop-type { font-size: 9px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-price { flex: none; font-size: 11px; font-weight: 800; color: #fbbf24; white-space: nowrap; text-align: right; min-width: 72px; }
+.shop-item.owned .shop-price { color: #4ade80; }
+.shop-btn {
+  -webkit-appearance: none; appearance: none; flex: none; min-width: 86px; min-height: 36px; padding: 6px 8px;
+  border-radius: 10px; border: 2px solid #33415a; background: #172033; color: #e2e8f0;
+  font-family: inherit; font-size: 10px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+}
+.shop-btn.buy { border-color: #fbbf24; background: #78350f; color: #fef3c7; }
+.shop-btn.buy:active { background: #92400e; }
+.shop-btn.select { border-color: #38bdf8; color: #e0f2fe; }
+.shop-btn.select:active { background: #0c4a6e; }
+.shop-btn.current { border-color: #4ade80; color: #4ade80; cursor: default; }
+@media (max-width: 700px) {
+  .mp-card { padding: 9px 10px; gap: 7px; }
+  .mp-title { font-size: 13px; }
+  .shop-price { min-width: 58px; font-size: 10px; }
+  .shop-btn { min-width: 68px; font-size: 9px; }
+  .shop-rank { width: 38px; font-size: 9px; }
+  .ms-claim { min-width: 82px; font-size: 9px; padding: 5px 6px; }
+  .ms-name { font-size: 11px; }
+}
+#toast {
+  position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%);
+  z-index: 80; max-width: 92vw; padding: 9px 16px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.96); border: 2px solid #fbbf24; color: #fef3c7;
+  font-size: 13px; font-weight: 800; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+#toast.error { border-color: #f87171; color: #fecaca; }
+
 /* ---------- верхние служебные кнопки ---------- */
 #top-ui {
   position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
