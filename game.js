@@ -435,6 +435,48 @@ function loadProgress() {
   if (idx >= 0) selectedBike = idx;
   saveProgress();
 }
+function isAdminLink() {
+  try {
+    const q = new URLSearchParams(location.search || '');
+    if (q.has('admin')) {
+      const v = (q.get('admin') || '').trim().toLowerCase();
+      return v !== '0' && v !== 'false' && v !== 'off';
+    }
+    return (location.hash || '').toLowerCase() === '#admin';
+  } catch (err) { return false; }
+}
+function unlockAllBikes() {
+  let changed = false;
+  for (const b of BIKES) {
+    if (progress.owned.indexOf(b.id) < 0) { progress.owned.push(b.id); changed = true; }
+  }
+  if (changed) saveProgress();
+  return changed;
+}
+function applyAdminLink() {
+  if (!isAdminLink()) return false;
+  try {
+    const q = new URLSearchParams(location.search || '');
+    const av = (q.get('admin') || '').trim();
+    const explicitBike = (q.get('bike') || '').trim().toLowerCase();
+    const wanted = explicitBike || (av && !['1', 'true', 'on', 'yes', ''].includes(av.toLowerCase()) ? av.toLowerCase() : '');
+    const changed = unlockAllBikes();
+    let wantedIdx = -1;
+    if (wanted) {
+      for (let i = 0; i < BIKES.length; i++) if (String(BIKES[i].id).toLowerCase() === wanted) { wantedIdx = i; break; }
+    }
+    if (wantedIdx >= 0) {
+      selectedBike = wantedIdx;
+      progress.selectedId = BIKES[wantedIdx].id;
+      saveProgress();
+    } else {
+      selectedBike = findOwnedIndexOrFirst();
+    }
+    window.__mtbAdminLink = true;
+    if (changed || wantedIdx >= 0) saveProgress();
+    return true;
+  } catch (err) { return false; }
+}
 function bumpMissions(type, amount) {
   if (!progress || !progress.missions || !(amount > 0)) return;
   let changed = false;
@@ -2902,11 +2944,16 @@ function loop(ts) {
 /* ------------------------------ старт и API -------------------------------- */
 if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
   loadProgress();
+  const adminLinkActive = applyAdminLink();
   loadControls();
   applyLayout();
   initOverlayUI();
   syncUI();
   drawMenu();
+  if (adminLinkActive) {
+    showToast('АДМИН-ССЫЛКА: ВСЕ ' + BIKES.length + ' ВЕЛИКОВ ОТКРЫТЫ');
+    refreshOverlayPanels();
+  }
   initYandexSDK();
   requestAnimationFrame(loop);
 }
@@ -2937,5 +2984,6 @@ window.MTB = {
   loadProgress, saveProgress, ensureMissions, bumpMissions, markMapVisited, claimMission, buyBike,
   selectBikeIndex, browseBike, tryStartGame, missionTitle, missionProgressText, buildMissions,
   openMissionsPanel, openShopPanel, closeOverlayPanels, renderMissionsPanel, renderShopPanel, showToast,
+  isAdminLink, unlockAllBikes, applyAdminLink,
   initYandexSDK, yandexGameplayStart, yandexGameplayStop, watchRewardAd, pauseForFocus,
 };
