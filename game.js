@@ -2025,7 +2025,7 @@ function drawHud(spec, m) {
   O(px0, pcy, 5, 5, m.accent, '#ffffff', 1);
 
   // спидометр
-  const spd = Math.floor(b.vx * 4), sxp = W - 96, syp = H - 76, r = 58;
+  const spd = Math.floor(b.vx * 4), sxp = W - 178, syp = H - 76, r = 58;
   O(sxp, syp, r, r, '#0b0f17', '#2a3345', 2);
   const frac = clamp(b.vx / spec.vmax, 0, 1);
   ctx.beginPath();
